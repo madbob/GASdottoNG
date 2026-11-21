@@ -1042,7 +1042,7 @@ In futuro potrai accedere usando quest\'altro link, lo username "%[username]" e 
       'unremovable_notice' => 'Questo meccanismo è deliberatamente non automatico e volutamente complesso, per evitare la perdita involontaria di dati.',
       'downloadlink' => 'Link per scaricare i documenti',
       'advanced_export' => "È possibile esportare un ordine in formato GDXP, per condividerlo con altri GAS.<br>Il file include le informazioni anagrafiche del fornitore (che potranno essere importate se l'altro GAS già non possiede queste informazioni), il listino dei prodotti inclusi nell'ordine, e le date di apertura, chiusura e consegna.",
-      'advanced_duplicate' => "È possibile duplicare l'ordine, con o senza prenotazioni.<br>Nel primo caso verrà creato un nuovo ordine in stato con gli stessi prodotti, gli stessi modificatori e le stesse impostazioni dell'ordine originale; nel secondo caso, inoltre, verranno anche duplicate tutte le prenotazioni di tutti gli utenti.",
+      'advanced_duplicate' => "È possibile duplicare l'ordine, con o senza prenotazioni.<br>Nel primo caso verrà creato un nuovo ordine con gli stessi prodotti, gli stessi modificatori e le stesse impostazioni dell'ordine originale; nel secondo caso, inoltre, verranno anche duplicate tutte le prenotazioni di tutti gli utenti.",
     ),
     'booking_description' =>
     array (
