@@ -49,23 +49,6 @@ class GroupsService extends BaseService
 
         $g = Group::findOrFail($id);
         $this->setIfSet($g, $request, 'name');
-
-        switch ($g->context) {
-            case 'user':
-                $this->setIfSet($g, $request, 'cardinality');
-                $this->boolIfSet($g, $request, 'filters_orders');
-                $this->boolIfSet($g, $request, 'user_selectable');
-                $this->detachMassive($g, 'booking_circle');
-                break;
-
-            case 'booking':
-                $g->cardinality = 'single';
-                $g->filters_orders = false;
-                $g->user_selectable = true;
-                $this->detachMassive($g, 'circle_user');
-                break;
-        }
-
         $g->save();
 
         return $g;
