@@ -463,6 +463,11 @@ class Order extends Model
                 $booking->setRelation('order', $obj);
             }
 
+            $bookings->loadMissing([
+                'modifiedValues', 'modifiedValues.modifier', 'modifiedValues.modifier.modifierType',
+                'user.circles', 'user.circles.modifiers', 'user.circles.modifiers.modifierType',
+            ]);
+
             return $bookings;
         });
 

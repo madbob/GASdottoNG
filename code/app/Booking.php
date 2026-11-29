@@ -101,10 +101,8 @@ class Booking extends Model
     public function scopeAngryload($query)
     {
         $query->with([
-            'payment', 'modifiedValues', 'modifiedValues.modifier', 'modifiedValues.modifier.modifierType',
-            'products', 'products.modifiedValues', 'products.modifiedValues.modifier', 'products.modifiedValues.modifier.modifierType',
+            'payment', 'products', 'products.modifiedValues', 'products.modifiedValues.modifier', 'products.modifiedValues.modifier.modifierType',
             'user', 'user.friends_with_trashed',
-            'user.circles', 'user.circles.modifiers', 'user.circles.modifiers.modifierType',
         ]);
     }
 

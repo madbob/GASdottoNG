@@ -294,6 +294,6 @@ class Deliveries extends CSVImporter
         $data = $parsed['data'];
         $users = array_map(fn($b) => $b->user_id, $parsed['bookings']);
 
-        $this->pushBookingData($order, $data, $users, false);
+        return $this->pushBookingData($order, $data, $users, false);
     }
 }

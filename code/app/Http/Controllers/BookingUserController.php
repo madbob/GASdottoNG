@@ -170,7 +170,7 @@ class BookingUserController extends Controller
             ]);
         }
         else {
-            $subject = $aggregate->bookingBy($user_id);
+            $subject = $aggregate->bookingBy($user);
 
             return response()->json([
                 'id' => $subject->id,

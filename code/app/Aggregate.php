@@ -424,46 +424,10 @@ class Aggregate extends Model
                 $user_id = $booking->user->id;
 
                 if (! isset($ret[$user_id])) {
-                    $ret[$user_id] = new AggregateBooking($user_id, $this);
+                    $ret[$user_id] = new AggregateBooking($booking->user, $this);
                 }
 
                 $ret[$user_id]->add($booking);
-            }
-        }
-
-        /*
-            Dopo aver raccolto le prenotazioni degli utenti principali, ripesco
-            anche quelle degli utenti "amici" il cui utente principale non ha
-            effettuato prenotazioni.
-            In tal caso creo una prenotazione anche per l'utente principale,
-            lasciandola vuota, in modo che sia comunque possibile accedere
-            successivamente alle sotto-prenotazioni ed assegnare il movimento di
-            pagamento
-        */
-        $collected_users = array_keys($ret);
-        $recovered_master_users = [];
-
-        foreach ($this->orders as $order) {
-            $bookings_by_friends = $order->bookings()->whereHas('user', function ($query) use ($collected_users) {
-                $query->whereNotNull('parent_id')->whereNotIn('parent_id', $collected_users);
-            })->get();
-
-            foreach ($bookings_by_friends as $booking) {
-                $user_id = $booking->user->parent_id;
-
-                if (isset($recovered_master_users[$user_id])) {
-                    continue;
-                }
-
-                if (! isset($ret[$user_id])) {
-                    $ret[$user_id] = new AggregateBooking($user_id, $this);
-                }
-
-                $fake_booking = $order->userBooking($user_id);
-                $fake_booking->status = $booking->status;
-                $fake_booking->save();
-                $ret[$user_id]->add($fake_booking);
-                $recovered_master_users[$user_id] = true;
             }
         }
 
@@ -525,9 +489,10 @@ class Aggregate extends Model
         return $this->getDateReference('shipping', 'min');
     }
 
-    public function bookingBy($user_id)
+    public function bookingBy($user)
     {
-        $ret = new AggregateBooking($user_id, $this);
+        $ret = new AggregateBooking($user, $this);
+        $user_id = $ret->user->id;
 
         foreach ($this->orders as $order) {
             $booking = $order->userBooking($user_id);

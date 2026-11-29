@@ -41,7 +41,7 @@ class DeliveryUserController extends Controller
 
         $this->service->bookingUpdate($request->all(), $aggregate, $target_user, true);
 
-        $subject = $aggregate->bookingBy($target_user->id);
+        $subject = $aggregate->bookingBy($target_user);
         $subject->generateReceipt();
         $total = $subject->getValue('delivered', true);
 

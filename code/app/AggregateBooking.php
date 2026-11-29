@@ -26,10 +26,17 @@ class AggregateBooking extends Model
 
     public $bookings;
 
-    public function __construct($user_id, $aggregate)
+    public function __construct($user, $aggregate)
     {
-        $this->id = $user_id;
-        $this->user = User::withTrashed()->find($user_id);
+        if (is_a($user, Model::class)) {
+            $this->id = $user->id;
+            $this->user = $user;
+        }
+        else {
+            $this->id = $user;
+            $this->user = User::withTrashed()->find($user);
+        }
+
         $this->aggregate = $aggregate;
         $this->bookings = new Collection();
     }

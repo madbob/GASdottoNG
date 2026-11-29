@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 use GeneaLabs\LaravelModelCaching\Facades\ModelCache;
 
@@ -218,7 +219,10 @@ class OrdersService extends BaseService
             ]);
 
             $import = new Deliveries();
-            $import->directImportFromFile($order, $exported);
+            list($bookings, $errors) = $import->directImportFromFile($order, $exported);
+            foreach($errors as $error) {
+                Log::error('Errore in duplicazione prenotazioni: ' . $error);
+            }
 
             unlink($exported);
         }

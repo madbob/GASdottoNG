@@ -11,7 +11,7 @@ class AggregateBooking extends Printer
         $bookings = [$obj];
 
         foreach ($obj->user->friends as $friend) {
-            $friend_booking = $obj->aggregate->bookingBy($friend->id);
+            $friend_booking = $obj->aggregate->bookingBy($friend);
             if ($friend_booking->bookings->isEmpty() === false) {
                 $bookings[] = $friend_booking;
             }
