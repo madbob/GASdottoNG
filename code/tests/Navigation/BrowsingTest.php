@@ -43,4 +43,49 @@ class BrowsingTest extends TestCase
         $response = $this->actingAs($this->userWithAdminPerm)->get($url);
         $response->assertStatus(200);
     }
+
+    public function test_orders()
+    {
+        $order1 = $this->initOrder(null);
+
+        $order2 = $this->initOrder(null);
+        $this->populateOrder($order2);
+
+        $orders = [
+            $order1,
+            $order2,
+        ];
+
+        $users = [
+            $this->userWithAdminPerm,
+            $this->userReferrer,
+        ];
+
+        foreach($users as $user) {
+            $url = route('orders.index');
+            $response = $this->actingAs($user)->get($url);
+            $response->assertStatus(200);
+
+            foreach($orders as $order) {
+                $url = route('aggregates.show', $order->aggregate_id);
+                $response = $this->actingAs($user)->get($url);
+                $response->assertStatus(200);
+            }
+        }
+
+        $userBooker = $order2->bookings()->inRandomOrder()->first()->user;
+        $users[] = $userBooker;
+
+        foreach($users as $user) {
+            $url = route('bookings.index');
+            $response = $this->actingAs($user)->get($url);
+            $response->assertStatus(200);
+
+            foreach($orders as $order) {
+                $url = route('bookings.show', $order->aggregate_id);
+                $response = $this->actingAs($user)->get($url);
+                $response->assertStatus(200);
+            }
+        }
+    }
 }
