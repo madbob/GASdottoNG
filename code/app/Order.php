@@ -380,24 +380,29 @@ class Order extends Model
         }
     }
 
-    public function syncProducts($products, $update_prices)
+    public function syncProducts($products)
     {
         $this->checkConsistency($products);
+        $local_products = $this->products;
 
-        if ($update_prices) {
-            $data = [];
+        $data = [];
 
-            foreach ($products as $product) {
+        foreach ($products as $product) {
+            $local = $local_products->firstWhere('id', $product->id);
+
+            if ($local) {
+                $data[$product->id] = [
+                    'prices' => $local->pivot->prices,
+                ];
+            }
+            else {
                 $data[$product->id] = [
                     'prices' => $this->extractProductPrices($product),
                 ];
             }
+        }
 
-            $this->products()->sync($data);
-        }
-        else {
-            $this->products()->sync($products->pluck('id')->toArray());
-        }
+        $this->products()->sync($data);
     }
 
     public function attachProduct($product)

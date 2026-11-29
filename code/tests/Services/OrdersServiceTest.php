@@ -425,6 +425,66 @@ class OrdersServiceTest extends TestCase
     /*
         Modifica prodotti nell'ordine
     */
+    public function test_change_product()
+    {
+        $this->actingAs($this->userWithBasePerms);
+
+        $order = $this->order;
+        $original_products = $order->products->pluck('id');
+
+        foreach($order->products as $product) {
+            $this->assertTrue(filled($product->pivot->prices));
+        }
+
+        $target_product_1 = $order->products->first();
+        $this->actingAs($this->userReferrer);
+
+        $this->nextRound();
+        $order = app()->make('OrdersService')->show($order->id);
+
+        app()->make('OrdersService')->update($this->order->id, [
+            'supplier' => $this->order->supplier_id,
+            'start' => printableDate($this->order->start),
+            'end' => printableDate($this->order->end),
+            'shipping' => printableDate($this->order->shipping),
+            'status' => 'open',
+            'enabled' => $this->order->products->filter(function ($p) use ($target_product_1) {
+                return $p->id != $target_product_1->id;
+            })->pluck('id')->toArray(),
+        ]);
+
+        $this->nextRound();
+        $order = app()->make('OrdersService')->show($order->id);
+        $this->assertEquals(count($original_products) - 1, $order->products->count());
+
+        foreach($order->products as $product) {
+            $this->assertTrue(filled($product->pivot->prices));
+        }
+
+        $this->nextRound();
+        $order = app()->make('OrdersService')->show($order->id);
+
+        app()->make('OrdersService')->update($order->id, [
+            'supplier' => $this->order->supplier_id,
+            'start' => printableDate($this->order->start),
+            'end' => printableDate($this->order->end),
+            'shipping' => printableDate($this->order->shipping),
+            'status' => 'open',
+            'enabled' => $original_products,
+        ]);
+
+        $this->nextRound();
+        $order = app()->make('OrdersService')->show($order->id);
+        $this->assertEquals(count($original_products), $order->products->count());
+
+        foreach($order->products as $product) {
+            $this->assertTrue(filled($product->pivot->prices));
+        }
+    }
+
+    /*
+        Modifica prodotti nell'ordine
+    */
     public function test_remove_product()
     {
         $this->actingAs($this->userWithBasePerms);

@@ -120,7 +120,7 @@ class OrdersService extends BaseService
             tutti i prodotti del fornitore inclusi quelli marcati come eliminati
         */
         $products = $order->supplier->products()->withTrashed()->whereIn('id', $enabled)->get();
-        $order->syncProducts($products, false);
+        $order->syncProducts($products);
 
         return $order->aggregate;
     }

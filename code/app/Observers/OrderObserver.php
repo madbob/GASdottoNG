@@ -80,7 +80,7 @@ class OrderObserver
             Aggancio i prodotti attualmente prenotabili del fornitore
         */
         $products = $supplier->products()->where('active', true)->get();
-        $order->syncProducts($products, true);
+        $order->syncProducts($products);
 
         $this->checkGas($order);
         $this->attachModifiers($order);
