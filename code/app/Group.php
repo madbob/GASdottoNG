@@ -9,13 +9,14 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 
 use App\Models\Concerns\SluggableID;
 use App\Models\Concerns\TracksUpdater;
 
 class Group extends Model
 {
-    use GASModel, SluggableID, TracksUpdater;
+    use GASModel, SluggableID, Cachable, TracksUpdater;
 
     public $incrementing = false;
 

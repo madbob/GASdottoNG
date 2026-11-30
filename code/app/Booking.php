@@ -90,18 +90,13 @@ class Booking extends Model
         return $this->belongsToMany('App\Receipt');
     }
 
-    /*
-        Con questo scope si caricano le relazioni utilizzate per il calcolo dei
-        modificatori.
-        Contro-intuitivamente non ci sono proprio tutte: queste sono state
-        identificate in modo empirico come quelle più critiche, variare questo
-        elenco magari anche in buona fede può risultare in un impatto negativo
-        sulle prestazioni
-    */
+    /**
+     * Con questo scope si caricano le relazioni utilizzate più frequentemente
+     */
     public function scopeAngryload($query)
     {
         $query->with([
-            'payment', 'products', 'products.modifiedValues', 'products.modifiedValues.modifier', 'products.modifiedValues.modifier.modifierType',
+            'payment', 'products',
             'user', 'user.friends_with_trashed',
         ]);
     }
@@ -657,7 +652,7 @@ class Booking extends Model
         }
     }
 
-    public function applyModifiersWithFriends($aggregate_data = null, $real = true)
+    public function applyModifiersWithFriends($aggregate_data = null)
     {
         $modifiers = $this->applyModifiers($aggregate_data, false);
 
@@ -678,7 +673,7 @@ class Booking extends Model
 
     public function aggregatedModifiersWithFriends()
     {
-        $modifiers = $this->applyModifiersWithFriends(null, false);
+        $modifiers = $this->applyModifiersWithFriends(null);
 
         return ModifiedValue::aggregateByType($modifiers);
     }
@@ -727,7 +722,7 @@ class Booking extends Model
 
     protected function getSlugParts(): ?array
     {
-        return [$this->order->id, $this->user->id];
+        return [$this->order_id, $this->user_id];
     }
 
     /******************************************************** CreditableTrait */

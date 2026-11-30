@@ -9,6 +9,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 
 use App\Models\Concerns\SluggableID;
 use App\Models\Concerns\TracksUpdater;
@@ -17,7 +18,7 @@ use App\Parameters\ModifierTarget\Circle as CircleModifier;
 
 class Circle extends Model
 {
-    use GASModel, ModifiableTrait, SluggableID, TracksUpdater;
+    use GASModel, ModifiableTrait, SluggableID, Cachable, TracksUpdater;
 
     public $incrementing = false;
 

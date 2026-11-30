@@ -452,45 +452,30 @@ class Order extends Model
         \Log::info('Rimosso prodotto ' . $product->id . ' da ordine ' . $this->id . ', alterate ' . $altered_bookings . ' prenotazioni');
     }
 
+    /**
+     * Per recuperare tutte le prenotazioni nell'ordine, e tutte le relative
+     * relazioni utili per computare i modificatori.
+     * Nota bene: questa funzione rende meglio senza cache. In precedenza veniva
+     * cachato tutto ma venivano invalidati i modificatori (modifiedValues) onde
+     * evitare collisioni durante il calcolo di prenotato e consegnato, ma il
+     * risultato e che tutti dovevano essere ripescati due volte dal DB
+     * generando migliaia di query duplicate
+     */
     public function angryBookings()
     {
-        $had_cache = $this->hasInnerCache('angry_bookings');
+        $bookings = $this->bookings()->angryload()->get();
 
-        $bookings = $this->innerCache('angry_bookings', function ($obj) {
-            $bookings = $obj->bookings()->angryload()->get();
+        $bookings->loadMissing([
+            'modifiedValues', 'modifiedValues.modifier', 'modifiedValues.modifier.modifierType',
+            'products.modifiedValues', 'products.modifiedValues.modifier', 'products.modifiedValues.modifier.modifierType',
+            'user.circles', 'user.circles.modifiers', 'user.circles.modifiers.modifierType',
+        ]);
 
-            foreach ($bookings as $booking) {
-                $booking->setRelation('order', $obj);
-            }
-
-            $bookings->loadMissing([
-                'modifiedValues', 'modifiedValues.modifier', 'modifiedValues.modifier.modifierType',
-                'user.circles', 'user.circles.modifiers', 'user.circles.modifiers.modifierType',
-            ]);
-
-            return $bookings;
-        });
-
-        /*
-            Questa funzione viene usata in particolare in applyModifiers(),
-            talvolta in due invocazioni consecutive per ottenere i modificatori
-            del prenotato e del consegnato. Ma la prima invocazione popola i
-            modificatori all'interno dell'albero delle prenotazioni dell'ordine,
-            e la seconda - trovandoli già a posto - li riusa impropriamente. Il
-            risultato è che i modificatori del consegnato risultano gli stessi
-            del prenotato.
-            Anziché rinunciare completamente alla cache aggressiva sulle
-            prenotazioni, preferisco invalidare e ricalcolare solo i
-            modificatori quando necessario
-        */
-        if ($had_cache) {
-            foreach ($bookings as $booking) {
-                $booking->unsetModifiedValues();
-            }
+        foreach ($bookings as $booking) {
+            $booking->setRelation('order', $this);
         }
 
         $this->setRelation('bookings', $bookings);
-
         return $bookings;
     }
 
@@ -749,8 +734,6 @@ class Order extends Model
             $bookings = $this->angryBookings();
 
             foreach ($bookings as $booking) {
-                $booking->setRelation('order', $this);
-
                 if ($enforce_status !== false) {
                     $booking->status = $enforce_status;
                 }

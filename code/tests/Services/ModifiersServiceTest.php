@@ -1194,6 +1194,47 @@ class ModifiersServiceTest extends TestCase
         $this->assertEquals($shipping_cost_found, true);
     }
 
+    /*
+        Calcolo modificatori prenotato e consegnato
+    */
+    public function test_isolate_modifiers()
+    {
+        $this->localInitOrder();
+
+        $this->actingAs($this->userReferrer);
+        $test_shipping_value = 10;
+        $mod = $this->simplePercentageMod($this->order, 'booking', 'price', 10);
+
+        $this->nextRound();
+
+        $this->actingAs($this->userWithShippingPerms);
+        $order = app()->make('OrdersService')->show($this->order->id);
+        foreach ($order->bookings as $booking) {
+            $user = $booking->user;
+            [$data, $booked_count, $total] = $this->randomQuantities($order->products);
+            $data['action'] = 'shipped';
+            app()->make('BookingsService')->bookingUpdate($data, $order->aggregate, $user, true);
+        }
+
+        $this->nextRound();
+
+        $order = app()->make('OrdersService')->show($this->order->id);
+        $summary = $order->aggregate->reduxData();
+        $pending_modifiers = $order->applyModifiers($summary, 'pending');
+        $shipped_modifiers = $order->applyModifiers($summary, 'shipped');
+
+        $this->assertFalse($pending_modifiers->isEmpty());
+        $this->assertFalse($shipped_modifiers->isEmpty());
+
+        foreach($pending_modifiers as $pending) {
+            foreach($shipped_modifiers as $shipped) {
+                if ($shipped->target_id == $pending->target_id) {
+                    $this->assertNotEquals($shipped->amount, $pending->amount);
+                }
+            }
+        }
+    }
+
     private function initModifierWithMovement($type)
     {
         $this->order = $this->initOrder(null);
@@ -1336,7 +1377,8 @@ class ModifiersServiceTest extends TestCase
 
         $this->nextRound();
 
-        $movement = \App\Movement::generate('booking-payment', $user, $this->order->aggregate, 100);
+        $order = app()->make('OrdersService')->show($this->order->id);
+        $movement = \App\Movement::generate('booking-payment', $user, $order->aggregate, 100);
         $movement->save();
 
         $this->nextRound();

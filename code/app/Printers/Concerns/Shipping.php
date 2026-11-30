@@ -26,7 +26,7 @@ trait Shipping
             $modifiers = $booking->applyModifiers($aggregate_data, false);
         }
         else {
-            $modifiers = $booking->applyModifiersWithFriends($aggregate_data, false);
+            $modifiers = $booking->applyModifiersWithFriends($aggregate_data);
         }
 
         $modifiers = $this->filterExtraModifiers($modifiers, $extra_modifiers);

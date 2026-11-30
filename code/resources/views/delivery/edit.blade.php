@@ -74,10 +74,10 @@ app()->make('AggregationSwitch')->setEnforced(true);
                     $now_delivered = $o->getValue('effective', true);
 
                     if ($o->status == 'saved') {
-                        $mods = $o->applyModifiersWithFriends($master_summary, false);
+                        $mods = $o->applyModifiersWithFriends($master_summary);
                     }
                     else {
-                        $mods = $o->applyModifiersWithFriends($master_summary, true);
+                        $mods = $o->applyModifiersWithFriends($master_summary);
                     }
                 }
 
