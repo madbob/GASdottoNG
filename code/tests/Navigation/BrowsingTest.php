@@ -24,7 +24,6 @@ class BrowsingTest extends TestCase
     {
         $routes = [
             'profile',
-            'users.index',
             'suppliers.index',
             'orders.index',
             'bookings.index',
@@ -70,6 +69,10 @@ class BrowsingTest extends TestCase
                 $url = route('aggregates.show', $order->aggregate_id);
                 $response = $this->actingAs($user)->get($url);
                 $response->assertStatus(200);
+
+                $url = route('aggregates.objhead', $order->aggregate_id);
+                $response = $this->actingAs($user)->get($url);
+                $response->assertStatus(200);
             }
         }
 
@@ -85,7 +88,50 @@ class BrowsingTest extends TestCase
                 $url = route('bookings.show', $order->aggregate_id);
                 $response = $this->actingAs($user)->get($url);
                 $response->assertStatus(200);
+
+                $url = route('bookings.objhead', $order->aggregate_id);
+                $response = $this->actingAs($user)->get($url);
+                $response->assertStatus(200);
             }
+        }
+    }
+
+    public function test_users()
+    {
+        $url = route('profile');
+        $response = $this->actingAs($this->userWithAdminPerm)->get($url);
+        $response->assertStatus(200);
+
+        $order = $this->initOrder(null);
+        $this->populateOrder($order);
+
+        $url = route('users.index');
+        $response = $this->actingAs($this->userWithAdminPerm)->get($url);
+        $response->assertStatus(200);
+
+        foreach($order->bookings as $booking) {
+            $user = $booking->user;
+
+            $mine = [
+                route('profile'),
+                route('users.bookings', $user->id),
+                route('users.stats', $user->id),
+                route('users.accounting', $user->id),
+                route('users.friends', $user->id),
+            ];
+
+            foreach($mine as $url) {
+                $response = $this->actingAs($user)->get($url);
+                $response->assertStatus(200);
+            }
+
+            $url = route('users.show', $user->id);
+            $response = $this->actingAs($this->userWithAdminPerm)->get($url);
+            $response->assertStatus(200);
+
+            $url = route('users.objhead', $user->id);
+            $response = $this->actingAs($this->userWithAdminPerm)->get($url);
+            $response->assertStatus(200);
         }
     }
 }
