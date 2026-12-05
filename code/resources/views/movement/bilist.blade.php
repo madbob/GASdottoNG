@@ -47,7 +47,7 @@
                 @endphp
 
                 <tr>
-                    <td>{{ printableDate($mov->date, true) }}</td>
+                    <td>{{ printableDate($mov->date, 'short') }}</td>
                     <td>{{ $mov->printableType() }}</td>
                     <td>{!! $mov->payment_icon !!}</td>
                     <td>{{ $reference ? $reference->printableName() : '' }}</td>
