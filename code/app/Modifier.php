@@ -108,8 +108,6 @@ class Modifier extends Model
     /**
      * Questa funzione permette di capire a che livello della gerarchia si
      * applica il modificatore.
-     * "order_aggregate" e "booking_aggregate" si riferiscono, rispettivamente,
-     * ad un intero ordine aggregato o alla specifica prenotazione aggregata
      * "order" e "booking" si riferiscono, rispettivamente, all'ordine nel suo
      * complesso o alla specifica prenotazione.
      * "product" si riferisce al prodotto all'interno della prenotazione.

@@ -240,8 +240,6 @@ trait ReducibleTrait
             ['product'],
             ['booking'],
             ['order', 'global_product'],
-            ['booking_aggregate'],
-            ['order_aggregate'],
         ];
 
         $target_priority = -1;
