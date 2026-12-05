@@ -71,7 +71,7 @@ $bookings_tot = 0;
 
     ?>
 
-    @include('emails.bookingtable', ['booking' => $b, 'redux' => $redux, 'tot' => $tot])
+    @include('emails.bookingtable', ['booking' => $b, 'tot' => $tot])
 
     @if($b->friends_bookings->isEmpty() == false)
         <h5>{{ __('texts.orders.bookings_from_friends') }}</h5>
@@ -86,7 +86,7 @@ $bookings_tot = 0;
 
             ?>
 
-            @include('emails.bookingtable', ['booking' => $fb, 'redux' => $redux, 'tot' => $tot])
+            @include('emails.bookingtable', ['booking' => $fb, 'tot' => $tot])
         @endforeach
     @endif
 

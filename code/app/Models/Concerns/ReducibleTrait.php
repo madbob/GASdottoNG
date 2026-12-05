@@ -178,11 +178,11 @@ trait ReducibleTrait
         ];
     }
 
-    /*
-        Questa funzione permette di ricostruire la riduzione in funzione di una
-        collezione di modificatori, che abbisognano solo di determinati dati (e
-        non dell'intero albero dell'aggregato)
-    */
+    /**
+     * Questa funzione permette di ricostruire la riduzione in funzione di una
+     * collezione di modificatori, che abbisognano solo di determinati dati (e
+     * non dell'intero albero dell'aggregato)
+     */
     public function minimumRedux($modifiers)
     {
         if ($modifiers->isEmpty()) {
@@ -221,6 +221,11 @@ trait ReducibleTrait
             default:
                 \Log::error('Unrecognized class calling minimum reduction: ' . get_class($this));
                 break;
+        }
+
+        $booster = app()->make('ReduxBoost');
+        if ($booster->has($aggregate)) {
+            return $booster->get($aggregate);
         }
 
         /*
@@ -270,11 +275,12 @@ trait ReducibleTrait
         return $aggregate->reduxData($redux_filters);
     }
 
-    /*
-        Reminder: è sconsigliato cachare i risultati dell'operazione di
-        riduzione, esistendo diverse variabili (incluso il GAS attualmente
-        attivo nel GlobalScopeHub)
-    */
+    /**
+     * Reminder: è sconsigliato cachare qui i risultati dell'operazione di
+     * riduzione, esistendo diverse variabili (incluso il GAS attualmente
+     * attivo nel GlobalScopeHub).
+     * Piuttosto, in determinate circostanze, si può usare ReduxBoost
+     */
     public function reduxData($filters = null)
     {
         $behaviours = $this->reduxBehaviour();

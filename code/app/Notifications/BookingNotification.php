@@ -18,16 +18,13 @@ class BookingNotification extends ManyMailNotification
 
     private $aggregateId = null;
 
-    private $redux = null;
-
     private $userId = null;
 
     private $message = null;
 
-    public function __construct($aggregate_id, $redux, $user_id, $message)
+    public function __construct($aggregate_id, $user_id, $message)
     {
         $this->aggregateId = $aggregate_id;
-        $this->redux = $redux;
         $this->userId = $user_id;
         $this->message = $message;
     }
@@ -45,7 +42,6 @@ class BookingNotification extends ManyMailNotification
             'delivery' => $strings['shipping'],
         ]))->view('emails.booking', [
             'booking' => $booking,
-            'redux' => $this->redux,
             'txt_message' => $this->message,
         ]);
 

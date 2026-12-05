@@ -103,6 +103,8 @@ class AggregateBooking extends Model
     {
         foreach ($this->bookings as $booking) {
             if ($booking->order_id == $order->id) {
+                $order->setRelation('aggregate', $this->aggregate);
+                $booking->setRelation('order', $order);
                 return $booking;
             }
         }

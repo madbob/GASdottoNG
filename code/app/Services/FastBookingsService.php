@@ -70,6 +70,9 @@ class FastBookingsService extends BaseService
     {
         DB::beginTransaction();
 
+        $booster = app()->make('ReduxBoost');
+        $booster->add($aggregate);
+
         $service = app()->make('BookingsService');
 
         $default_payment_method = defaultPaymentByType('booking-payment');
@@ -119,6 +122,7 @@ class FastBookingsService extends BaseService
         }
 
         unset($bookings);
+        $booster->flush($aggregate);
         DB::commit();
     }
 }

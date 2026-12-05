@@ -25,19 +25,23 @@ class AggregateSummaries implements ShouldQueue
         $this->message = $message;
     }
 
-    private function handleBookings($aggregate)
+    private function handleBookings(Aggregate $aggregate)
     {
+        $booster = app()->make('ReduxBoost');
+        $booster->add($aggregate);
+
         $bookings = $aggregate->notifiableBookings();
-        $redux = $aggregate->reduxData();
 
         foreach ($bookings as $booking) {
             try {
-                $booking->user->notify(new BookingNotification($this->aggregate_id, $redux, $booking->user->id, $this->message));
+                $booking->user->notify(new BookingNotification($this->aggregate_id, $booking->user->id, $this->message));
             }
             catch (\Exception $e) {
                 \Log::error('Impossibile inviare notifica mail prenotazione di ' . $booking->user->id . ': ' . $e->getMessage());
             }
         }
+
+        $booster->flush($aggregate);
     }
 
     public function handle()

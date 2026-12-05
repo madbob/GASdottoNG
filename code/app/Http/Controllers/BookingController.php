@@ -51,9 +51,13 @@ class BookingController extends Controller
     public function show(Request $request, $id)
     {
         $aggregate = Aggregate::findOrFail($id);
-        $user = Auth::user();
+        app()->make('ReduxBoost')->add($aggregate);
 
-        return view('booking.editwrap', ['aggregate' => $aggregate, 'user' => $user, 'standalone' => false]);
+        return view('booking.editwrap', [
+            'aggregate' => $aggregate,
+            'user' => $request->user(),
+            'standalone' => false,
+        ]);
     }
 
     public function destroy(Request $request, $aggregate_id, $user_id)

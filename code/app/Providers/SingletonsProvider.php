@@ -20,6 +20,7 @@ class SingletonsProvider extends ServiceProvider implements DeferrableProvider
             \App\Singletons\LogHarvester::class,
             \App\Singletons\ModifierEngine::class,
             \App\Singletons\MovementsHub::class,
+            \App\Singletons\ReduxBoost::class,
             \App\Singletons\OrderNumbersDispatcher::class,
             \App\Singletons\RemoteRepository::class,
             \App\Singletons\TempCache::class,

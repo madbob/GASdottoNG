@@ -54,7 +54,7 @@
 
 		<?php
 
-		$modifiers = $booking->applyModifiers($redux);
+		$modifiers = $booking->applyModifiers();
 		$aggregated_modifiers = App\ModifiedValue::aggregateByType($modifiers);
 
 		?>

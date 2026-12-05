@@ -13,7 +13,6 @@ $fast_shipping_enabled = false;
 
 foreach ($orders as $order) {
     $order->setRelation('aggregate', $aggregate);
-    $order->angryBookings();
 
     if ($currentuser->can('supplier.shippings', $order->supplier)) {
         $controllable = true;

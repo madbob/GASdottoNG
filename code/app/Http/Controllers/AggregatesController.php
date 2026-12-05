@@ -40,7 +40,6 @@ class AggregatesController extends BackedController
     public function show(Request $request, $id)
     {
         $a = Aggregate::findOrFail($id);
-
         return view('order.aggregate', ['aggregate' => $a]);
     }
 
