@@ -8,10 +8,12 @@ class ReduxBoost
 
     public function add($aggregate)
     {
-        foreach($aggregate->orders as $order) {
-            if (!$order->involvedModifiers(true)->isEmpty()) {
-                $this->redux[$aggregate->id] = $aggregate->reduxData();
-                break;
+        if (!$this->has($aggregate)) {
+            foreach($aggregate->orders as $order) {
+                if (!$order->involvedModifiers(true)->isEmpty()) {
+                    $this->redux[$aggregate->id] = $aggregate->reduxData();
+                    break;
+                }
             }
         }
     }

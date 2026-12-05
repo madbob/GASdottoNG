@@ -12,16 +12,14 @@ use Carbon\Carbon;
 
 use App\Helpers\Status;
 use App\Models\Concerns\AttachableTrait;
-use App\Models\Concerns\ModifiableTrait;
 use App\Models\Concerns\ReducibleTrait;
 use App\Models\Concerns\HasPicture;
 use App\Models\Concerns\WithinGas;
 use App\Events\AttachableToGas;
-use App\Parameters\ModifierTarget\Aggregate as AggregateModifier;
 
 class Aggregate extends Model
 {
-    use GASModel, HasFactory, AttachableTrait, ModifiableTrait, ReducibleTrait, HasPicture, WithinGas;
+    use GASModel, HasFactory, AttachableTrait, ReducibleTrait, HasPicture, WithinGas;
 
     protected $dispatchesEvents = [
         'created' => AttachableToGas::class,
@@ -571,18 +569,6 @@ class Aggregate extends Model
         $ret->collected = 'orders';
 
         return $ret;
-    }
-
-    /******************************************************** ModifiableTrait */
-
-    public function sameModificationTypes()
-    {
-        return $this->orders->first();
-    }
-
-    public function getModifierDefinition()
-    {
-        return new AggregateModifier();
     }
 
     /************************************************************** WithinGas */

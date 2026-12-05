@@ -25,7 +25,6 @@
         </div>
         <div class="col-md-4">
             @include('order.partials.groups', ['order' => $aggregate, 'readonly' => false])
-            @include('commons.modifications', ['obj' => $aggregate])
         </div>
         <div class="col-md-4">
             @include('aggregate.files', ['aggregate' => $aggregate, 'managed_gas' => $currentgas->id])

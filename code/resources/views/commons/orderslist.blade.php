@@ -1,4 +1,4 @@
-<?php
+@php
 
 $params = [
     'identifier' => 'booking-list',
@@ -13,6 +13,6 @@ if (isset($no_legend) == false) {
     ];
 }
 
-?>
+@endphp
 
 @include('commons.loadablelist', $params)
