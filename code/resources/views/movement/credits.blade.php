@@ -9,19 +9,17 @@
             <div class="modal-body">
                 <div class="row">
                     <div class="col">
-                        <x-larastrap::field tlabel="movements.credit">
-                            <div class="input-group table-number-filters" data-table-target="#creditsTable">
-                                <div class="input-group-text">
-                                    <input class="form-check-input mt-0" type="radio" value="min" name="filter_mode">&nbsp;{{ __('texts.generic.minor_than') }}
-                                </div>
-                                <div class="input-group-text">
-                                    <input class="form-check-input mt-0" type="radio" value="max" name="filter_mode">&nbsp;{{ __('texts.generic.major_than') }}
-                                </div>
-                                <input type="number" class="form-control table-number-filter" placeholder="{{ __('texts.generic.do_filter') }}">
-                                <div class="input-group-text">
-                                    {{ defaultCurrency()->symbol }}
-                                </div>
-                            </div>
+                        <x-larastrap::field tlabel="generic.do_filter" classes="table-number-filters" data-table-target="#creditsTable">
+                            <x-ls::radios squeeze classes="d-flex mb-1" name="filter_metric" value="credit" :options="[
+                                'credit' => __('texts.movements.credit'),
+                                'topay' => __('texts.movements.to_pay'),
+                                'combo' => sprintf('%s - %s', __('texts.movements.credit'), __('texts.movements.to_pay')),
+                            ]" />
+                            <x-ls::radios squeeze classes="d-flex mb-1" name="filter_mode" value="min" :options="[
+                                'min' => __('texts.generic.minor_than'),
+                                'max' => __('texts.generic.major_than'),
+                            ]" />
+                            <x-ls::number squeeze classes="table-number-filter" name="filter_amount" :textappend="defaultCurrency()->symbol" />
                         </x-larastrap::field>
 
                         @php
@@ -66,15 +64,12 @@
                     <div class="col" id="user-list">
                         <div class="table-responsive">
                             <table class="table" id="creditsTable">
-                                <?php $currencies = App\Currency::enabled() ?>
-
                                 <thead>
                                     <tr>
-                                        <th scope="col" width="35%">{{ __('texts.generic.name') }}</th>
-                                        @foreach($currencies as $curr)
-                                            <th scope="col" width="{{ round(35 / $currencies->count(), 2) }}%">{{ __('texts.movements.credit') }}</th>
-                                        @endforeach
-                                        <th scope="col" width="15%">{{ __('texts.movements.to_pay') }}</th>
+                                        <th scope="col" width="25%">{{ __('texts.generic.name') }}</th>
+                                        <th scope="col" width="20%">{{ __('texts.movements.credit') }}</th>
+                                        <th scope="col" width="20%">{{ __('texts.movements.to_pay') }}</th>
+                                        <th scope="col" width="20%">{{ sprintf('%s - %s', __('texts.movements.credit'), __('texts.movements.to_pay')) }}</th>
                                         <th scope="col" width="15%">{{ __('texts.user.payment_method') }}</th>
                                     </tr>
                                 </thead>
@@ -92,25 +87,28 @@
                                         @endphp
 
                                         <tr data-filtered-payment_method="{{ $user->payment_method_id }}" {!! join(' ', $serialized_circles) !!}>
+                                            @php
+                                            $current = $user->currentBalanceAmount();
+                                            $pending_pay = $user->pending_balance_with_friends;
+                                            @endphp
+
                                             <td>
                                                 <input type="hidden" name="user_id[]" value="{{ $user->id }}">
                                                 {{ $user->printableName() }}
                                             </td>
 
-                                            @foreach($currencies as $curr)
-                                                <td class="text-filterable-cell">
-                                                    {{ printablePriceCurrency($user->currentBalanceAmount($curr), '.', $curr) }}
-                                                </td>
-                                            @endforeach
+                                            <td class="text-filterable-cell" data-filter-metric="credit">
+                                                {{ printablePriceCurrency($current, '.') }}
+                                            </td>
 
                                             <td>
-                                                @php
-                                                $pending_pay = $user->pending_balance_with_friends;
-                                                @endphp
+                                                <span class="text-filterable-cell {{ $pending_pay <= 0 ? 'd-none' : '' }}" data-filter-metric="topay">
+                                                    {{ printablePriceCurrency($pending_pay, '.') }}
+                                                </span>
+                                            </td>
 
-                                                @if($pending_pay > 0)
-                                                    {{ printablePriceCurrency($pending_pay) }}
-                                                @endif
+                                            <td class="text-filterable-cell" data-filter-metric="combo">
+                                                {{ printablePriceCurrency($current - $pending_pay, '.') }}
                                             </td>
 
                                             <td>

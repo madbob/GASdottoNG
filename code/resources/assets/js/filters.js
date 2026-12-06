@@ -37,8 +37,8 @@ class Filters {
             this.tableFilters($(e.currentTarget).closest('.table-number-filters').attr('data-table-target'));
         });
 
-        $('.table-number-filters input[name=filter_mode]', container).change((e) => {
-            $(e.currentTarget).closest('.input-group').find('input.table-number-filter').keyup();
+        $('.table-number-filters input[name=filter_mode], .table-number-filters input[name=filter_metric]', container).change((e) => {
+            $(e.currentTarget).closest('.table-number-filters').find('input.table-number-filter').keyup();
         });
 
         $('.table-filters input:radio', container).change((e) => {
@@ -169,21 +169,32 @@ class Filters {
             let display = true;
             let row = $(this);
 
-            filters.each(function() {
-                if ($(this).hasClass('table-number-filters')) {
+            filters.each((index, filter) => {
+                filter = $(filter);
+
+                if (filter.hasClass('table-number-filters')) {
                     /*
                         Filtro numerico: composto da un valore numerico e da una
                         modalità di confronto
                     */
-                    let text = $(this).find('input.table-number-filter').val().toLowerCase();
+                    let text = filter.find('input.table-number-filter').val().toLowerCase();
                     if (text == '') {
                         display = display && true;
                     }
                     else {
-                        let number = Number.parseFloat(text);
-                        let mode = $(this).find('input[name=filter_mode]:checked').val();
-                        let cell = row.find('.text-filterable-cell');
-                        let val = Number.parseFloat(cell.text());
+                        const number = Number.parseFloat(text);
+                        const mode = filter.find('input[name=filter_mode]:checked').val();
+
+                        let cell;
+                        const metric = filter.find('input[name=filter_metric]:checked').val();
+                        if (metric) {
+                            cell = row.find('.text-filterable-cell[data-filter-metric=' + metric + ']');
+                        }
+                        else {
+                            cell = row.find('.text-filterable-cell');
+                        }
+
+                        const val = Number.parseFloat(cell.text());
 
                         if (mode == 'min' && val <= number) {
                             display = display && true;
@@ -196,12 +207,12 @@ class Filters {
                         }
                     }
                 }
-                else if ($(this).hasClass('table-filters')) {
+                else if (filter.hasClass('table-filters')) {
                     /*
                         Filtro univoco: attiva le righe a seconda del radio
                         button selezionato
                     */
-                    let selected = $(this).find('input:radio:checked');
+                    let selected = filter.find('input:radio:checked');
                     let value = selected.val();
 
                     if (value == 'all') {
@@ -219,12 +230,12 @@ class Filters {
                         }
                     }
                 }
-                else if ($(this).hasClass('table-text-filter')) {
+                else if (filter.hasClass('table-text-filter')) {
                     /*
                         Filtro testuale: ricerca una stringa tra tutte le celle
                         filtrabili della riga
                     */
-                    let text = $(this).val().toLowerCase();
+                    let text = filter.val().toLowerCase();
                     if (text == '') {
                         display = display && true;
                     }
