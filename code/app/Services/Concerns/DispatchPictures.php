@@ -37,7 +37,7 @@ trait DispatchPictures
 
     public function picture($id)
     {
-        $obj = $this->show($id);
+        $obj = $this->directShow($id);
 
         if (empty($obj->picture)) {
             $path = $this->generateAvatar($obj);
@@ -47,4 +47,11 @@ trait DispatchPictures
             return downloadFile($obj, 'picture');
         }
     }
+
+    /**
+     * Questa funzione permette di accedere all'entità desiderata senza
+     * controllo sui permessi: alla fine serve solo per mostrare l'icona
+     * associata
+     */
+    abstract protected function directShow($id);
 }

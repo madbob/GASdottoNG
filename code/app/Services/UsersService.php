@@ -44,9 +44,14 @@ class UsersService extends BaseService
         return $query->sorted()->get();
     }
 
+    protected function directShow($id)
+    {
+        return User::withTrashed()->findOrFail($id);
+    }
+
     public function show($id)
     {
-        $searched = User::withTrashed()->findOrFail($id);
+        $searched = $this->directShow($id);
 
         if ($searched->testUserAccess() === false) {
             $this->ensureAuth(['users.admin' => 'gas', 'users.view' => 'gas']);

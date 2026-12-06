@@ -57,6 +57,11 @@ class SuppliersService extends BaseService
         return $query->get();
     }
 
+    protected function directShow($id)
+    {
+        return Supplier::withTrashed()->findOrFail($id);
+    }
+
     public function show($id)
     {
         $user = $this->ensureAuth();

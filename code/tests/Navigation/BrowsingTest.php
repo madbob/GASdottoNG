@@ -85,6 +85,10 @@ class BrowsingTest extends TestCase
             $response->assertStatus(200);
 
             foreach($orders as $order) {
+                $url = route('suppliers.picture', $order->supplier_id);
+                $response = $this->actingAs($user)->get($url);
+                $response->assertStatus(200);
+
                 $url = route('bookings.show', $order->aggregate_id);
                 $response = $this->actingAs($user)->get($url);
                 $response->assertStatus(200);
@@ -118,6 +122,7 @@ class BrowsingTest extends TestCase
                 route('users.stats', $user->id),
                 route('users.accounting', $user->id),
                 route('users.friends', $user->id),
+                route('users.picture', $this->userWithAdminPerm->id),
             ];
 
             foreach($mine as $url) {

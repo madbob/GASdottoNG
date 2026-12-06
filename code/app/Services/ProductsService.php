@@ -39,6 +39,11 @@ class ProductsService extends BaseService
         return $ret;
     }
 
+    protected function directShow($id)
+    {
+        return $this->show($id);
+    }
+
     public function show($id)
     {
         return Product::withTrashed()->with('variants')->with('variants.values')->findOrFail($id);
