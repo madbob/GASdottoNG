@@ -1010,7 +1010,6 @@ return array(
         'save_delivery' => 'Enregistrer les informations',
         'do_delivery' => 'Livraison',
         'help_order_export_shipping' => 'Depuis cette page vous pouvez obtenir un document PDF à imprimer avec l\'ensemble des produits réservés. Utile à consulter pendant que vous faites les livraisons.',
-        'notify_days_before' => '',
         'handle_packages' => 'Forcer la complétion des emballages',
         'list_delivering' => 'Commandes en cours de livraison',
         'help_aggregate_export_table' => 'Depuis cette page vous pouvez obtenir un fichier CSV avec le détail de l\'ensemble des produits commandés.',

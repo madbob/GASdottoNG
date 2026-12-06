@@ -993,7 +993,6 @@ return array(
         'save_delivery' => '',
         'do_delivery' => '',
         'help_order_export_shipping' => '',
-        'notify_days_before' => '',
         'handle_packages' => '',
         'list_delivering' => '',
         'help_aggregate_export_table' => '',

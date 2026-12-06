@@ -1034,7 +1034,6 @@ In Zukunft können Sie sich über diesen anderen Link, den Benutzernamen „%[us
         'save_delivery' => 'Infos speichern',
         'do_delivery' => 'Lieferung',
         'help_order_export_shipping' => 'Hier kannst du eine PDF-Datei zum Ausdrucken erstellen, in der Informationen zu den einzelnen Bestellungen aufgelistet sind. Nützlich für die Überprüfung bei der Anlieferung.',
-        'notify_days_before' => '',
         'handle_packages' => 'Vervollständige Gebinde',
         'list_delivering' => 'Abgeschlossene Bestellungen - Lieferung ausstehend',
         'help_aggregate_export_table' => 'Hier kannst du eine CSV-Datei erhalten, in der Details zu allen vorbestellten Produkten vorhanden sind.',

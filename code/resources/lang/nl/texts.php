@@ -992,7 +992,6 @@ return array(
         'save_delivery' => 'Informatie opslaan',
         'do_delivery' => 'Levering',
         'help_order_export_shipping' => 'Vanaf hier kunt u een PDF-document verkrijgen dat u kunt afdrukken en waarin u informatie over individuele reserveringen kunt vinden.',
-        'notify_days_before' => '',
         'handle_packages' => '',
         'list_delivering' => 'Bestellingen in leveringsfase',
         'help_aggregate_export_table' => 'Vanaf hier kunt u een CSV-document verkrijgen met de details van alle producten die in deze bestelling zijn gereserveerd.',
