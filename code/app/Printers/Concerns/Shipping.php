@@ -81,9 +81,11 @@ trait Shipping
         $ret = (object) [
             'headers' => $params->fields->headers,
             'contents' => [],
+            'products' => [],
         ];
 
         $formattable_product = OrderFormatter::formattableColumns('shipping');
+        $internal_formattable_product = OrderFormatter::formattableColumns('system');
         $internal_offsets = $this->offsetsByStatus($params->status);
 
         $bookings = $params->getBookings($order);
@@ -130,6 +132,23 @@ trait Shipping
                 $row = $this->formatProduct($params->fields->product_columns, $formattable_product, $summary->products[$booked->product->id], $product, $internal_offsets);
                 if (! empty($row)) {
                     $obj->products = array_merge($obj->products, $row);
+
+                    if ($params->include_products_summary) {
+                        $finalproducts = $this->formatProduct([
+                            'name', 'plain_quantity', 'plain_price'
+                        ], $internal_formattable_product, $summary->products[$booked->product->id], $product, $internal_offsets);
+
+                        foreach($finalproducts as $finalproduct) {
+                            $name = $finalproduct[0];
+                            if (!isset($ret->products[$name])) {
+                                $ret->products[$name] = $finalproduct;
+                            }
+                            else {
+                                $ret->products[$name][1] += $finalproduct[1];
+                                $ret->products[$name][2] += $finalproduct[2];
+                            }
+                        }
+                    }
                 }
             }
 
@@ -146,6 +165,11 @@ trait Shipping
             $this->restoreBookingStatus($original_booking_status, $params->isolate_friends, $booking);
 
             $ret->contents[] = $obj;
+        }
+
+        ksort($ret->products);
+        foreach($ret->products as $index => $row) {
+            $ret->products[$index][2] = printablePrice($row[2]);
         }
 
         return $ret;

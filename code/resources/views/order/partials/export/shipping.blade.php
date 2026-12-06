@@ -62,10 +62,15 @@ else {
 
         @if(someoneCan('users.subusers'))
             <x-larastrap::radios name="isolate_friends" tlabel="export.data.split_friends" :options="[
-                '0' => __('texts.generic.no'),
-                '1' => __('texts.generic.yes')
-            ]" :value="$currentgas->orders_shipping_separate_friends ? 1 : 0" tpophelp="export.help_split_friends" />
+                'no' => __('texts.generic.no'),
+                'yes' => __('texts.generic.yes')
+            ]" :value="$currentgas->orders_shipping_separate_friends ? 'yes' : 'no'" tpophelp="export.help_split_friends" />
         @endif
+
+        <x-larastrap::radios name="include_products_summary" tlabel="export.data.include_products_summary" :options="[
+            'no' => __('texts.generic.no'),
+            'yes' => __('texts.generic.yes')
+        ]" :value="$currentgas->orders_shipping_products_summary ? 'yes' : 'no'" />
 
         <x-larastrap::radios name="format" tlabel="export.data.format" :options="[
             'pdf' => __('texts.export.data.formats.pdf'),

@@ -28,18 +28,28 @@ class Order extends Formatter
         ];
     }
 
+    private static function formatPlainQuantity()
+    {
+        return (object) [
+            'format_product' => function ($product, $summary, $alternate = false) {
+                if ($alternate === false) {
+                    return $summary->quantity_pieces;
+                }
+                else {
+                    return $summary->delivered_pieces;
+                }
+            },
+        ];
+    }
+
     private static function formatQuantity()
     {
         return (object) [
             'name' => __('texts.generic.quantity'),
             'checked' => true,
             'format_product' => function ($product, $summary, $alternate = false) {
-                if ($alternate === false) {
-                    return printableQuantity($summary->quantity_pieces, $product->measure->discrete, 2);
-                }
-                else {
-                    return printableQuantity($summary->delivered_pieces, $product->measure->discrete, 2);
-                }
+                $quantity = (self::formatPlainQuantity()->format_product)($product, $summary, $alternate);
+                return printableQuantity($quantity, $product->measure->discrete, 2);
             },
         ];
     }
@@ -85,18 +95,30 @@ class Order extends Formatter
         ];
     }
 
-    private static function formatPrice()
+    private static function formatPlainPrice()
     {
         return (object) [
             'name' => __('texts.generic.price'),
             'checked' => true,
             'format_product' => function ($product, $summary, $alternate = false) {
                 if ($alternate === false) {
-                    return printablePrice($summary->price);
+                    return $summary->price;
                 }
                 else {
-                    return printablePrice($summary->price_delivered);
+                    return $summary->price_delivered;
                 }
+            },
+        ];
+    }
+
+    private static function formatPrice()
+    {
+        return (object) [
+            'name' => __('texts.generic.price'),
+            'checked' => true,
+            'format_product' => function ($product, $summary, $alternate = false) {
+                $price = (self::formatPlainPrice()->format_product)($product, $summary, $alternate);
+                return printablePrice($price);
             },
         ];
     }
@@ -166,6 +188,15 @@ class Order extends Formatter
                     return $product->pivot->notes;
                 },
             ];
+        }
+        else if ($type == 'system') {
+            /*
+                Un paio di formatter da utilizzare solo internamente,
+                restituiscono la versione non formattata di quantità e prezzo
+                del prodotto
+            */
+            $ret['plain_quantity'] = self::formatPlainQuantity();
+            $ret['plain_price'] = self::formatPlainPrice();
         }
 
         return $ret;

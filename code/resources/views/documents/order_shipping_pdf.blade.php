@@ -227,6 +227,49 @@ foreach($data->contents as $d) {
             <p>&nbsp;</p>
         @endforeach
 
+        @if(!empty($data->products))
+            @if($preferred_style == 'breakup')
+                <table style="width: 100%">
+                    <tr>
+                        <td>
+            @endif
+
+            <div class="extended">
+                {!! __('texts.orders.documents.shipping.products_summary') !!}
+            </div>
+
+            <div class="main-wrapper">
+                @foreach($data->products as $product)
+                    <div class="row">
+                        @foreach($product as $p)
+                            @php
+
+                            $extraclass = [];
+
+                            if ($loop->last) {
+                                $extraclass[] = 'last-in-row';
+                            }
+
+                            if ($loop->parent->last) {
+                                $extraclass[] = 'last-row';
+                            }
+
+                            @endphp
+                            <div class="cell {{ join(' ', $extraclass) }}">{{ $p }}</div>
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+
+            @if($preferred_style == 'breakup')
+                        </td>
+                    </tr>
+                </table>
+            @endif
+
+            <p>&nbsp;</p>
+        @endif
+
         @foreach($full_modifiers as $fm_key => $fm_value)
             <div class="extended"><strong>{{ $fm_key }}: {{ printablePriceCurrency($fm_value, ',') }}</strong></div>
         @endforeach

@@ -22,6 +22,7 @@ class PrintParams
     public string $subtype;
     public string $status;
     public string $include_missing;
+    public string $include_products_summary;
     public bool $isolate_friends;
     public bool $extra_modifiers;
     public array $required_fields;
@@ -35,6 +36,7 @@ class PrintParams
         $this->subtype = $request['format'] ?? 'pdf';
         $this->status = $request['status'] ?? 'pending';
         $this->include_missing = $request['include_missing'] ?? 'no';
+        $this->include_products_summary = $request['include_products_summary'] ?? 'no';
         $this->isolate_friends = ($request['isolate_friends'] ?? false);
         $this->extra_modifiers = ($request['extra_modifiers'] ?? false);
 

@@ -132,6 +132,7 @@ return array (
       'users' => 'Dati Utenti',
       'products' => 'Colonne Prodotti',
       'split_friends' => 'Amici separati',
+      'include_products_summary' => 'Tabella riassunto prodotti',
     ),
     'export' =>
     array (
@@ -1123,6 +1124,7 @@ In futuro potrai accedere usando quest\'altro link, lo username "%[username]" e 
         'filename' => 'Dettaglio Consegne ordini :suppliers.pdf',
         'heading' => 'Dettaglio Consegne Ordine :identifier a :supplier del :date',
         'short_heading' => 'Dettaglio Consegne del :date',
+        'products_summary' => 'Riassunto Prodotti',
       ),
       'summary' =>
       array (

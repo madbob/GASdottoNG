@@ -109,6 +109,7 @@ class GasController extends Controller
             'orders_shipping_user_columns',
             'orders_shipping_product_columns',
             'orders_shipping_separate_friends',
+            'orders_shipping_products_summary',
         ]);
     }
 

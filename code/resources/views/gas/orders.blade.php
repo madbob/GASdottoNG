@@ -49,6 +49,7 @@
                     @if(someoneCan('users.subusers'))
                         <hr>
                         <x-larastrap::check inline squeeze name="orders_shipping_separate_friends" tlabel="export.data.split_friends" tpophelp="gas.help.default_columns_shipping_split_friends" />
+                        <x-larastrap::check inline squeeze name="orders_shipping_products_summary" tlabel="export.data.include_products_summary" />
                     @endif
                 </x-larastrap::field>
             </div>
