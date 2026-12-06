@@ -77,6 +77,16 @@ class SuppliersServiceTest extends TestCase
 
         $this->assertTrue($has_pdf);
         $this->assertTrue($has_csv);
+
+        $this->nextRound();
+
+        $url = route('suppliers.index');
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('suppliers.show', $supplier->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
     }
 
     /*

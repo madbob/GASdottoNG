@@ -137,6 +137,14 @@ class ModifiersServiceTest extends TestCase
         $this->assertEquals(Product::class, $mod->target_type);
         $this->assertEquals($product->id, $mod->target_id);
 
+        $url = route('products.show', $product->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('modifiers.edit', $mod->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
         foreach ([21, 15, 3, 0] as $threshold_index => $total_quantity) {
             $this->nextRound();
             $this->enforceBookingsTotalQuantity($product->id, $total_quantity);
@@ -268,6 +276,14 @@ class ModifiersServiceTest extends TestCase
         }
 
         $this->assertNotNull($mod);
+
+        $url = route('products.show', $product->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('modifiers.edit', $mod->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
 
         $this->nextRound();
 
@@ -419,6 +435,14 @@ class ModifiersServiceTest extends TestCase
         }
 
         $this->assertNotNull($mod);
+
+        $url = route('products.show', $product->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('modifiers.edit', $mod->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
 
         $this->nextRound();
 
@@ -1204,6 +1228,14 @@ class ModifiersServiceTest extends TestCase
         $this->actingAs($this->userReferrer);
         $test_shipping_value = 10;
         $mod = $this->simplePercentageMod($this->order, 'booking', 'price', 10);
+
+        $url = route('aggregates.show', $this->order->aggregate_id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('modifiers.edit', $mod->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
 
         $this->nextRound();
 

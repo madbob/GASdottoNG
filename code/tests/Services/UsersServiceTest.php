@@ -71,6 +71,16 @@ class UsersServiceTest extends TestCase
         foreach ($users as $user) {
             $this->assertEquals($this->gas->id, $user->gas_id);
         }
+
+        $this->nextRound();
+
+        $url = route('users.index');
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('users.show', $users->first()->id);
+        $response = $this->get($url);
+        $response->assertStatus(200);
     }
 
     /*
@@ -256,6 +266,24 @@ class UsersServiceTest extends TestCase
         $this->assertEquals(0, $newUser->pending_balance);
 
         $this->assertEquals($initial_count, User::query()->creditable()->count());
+
+        $this->nextRound();
+
+        $url = route('users.index');
+        $response = $this->get($url);
+        $response->assertStatus(200);
+
+        $url = route('profile');
+        $response = $this->actingAs($this->userWithViewPerm)->get($url);
+        $response->assertStatus(200);
+
+        $url = route('users.friends', $this->userWithViewPerm);
+        $response = $this->actingAs($this->userWithViewPerm)->get($url);
+        $response->assertStatus(200);
+
+        $url = route('profile');
+        $response = $this->actingAs($newUser)->get($url);
+        $response->assertStatus(200);
     }
 
     /*

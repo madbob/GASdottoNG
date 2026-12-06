@@ -7,7 +7,7 @@ $custom_buttons = [
         'color' => 'info',
         'classes' => ['float-start', 'me-2', 'async-modal'],
         'tlabel' => 'generic.advanced',
-        'postlabel' => '<i class="bi-window"></i>',
+        'postlabel' => '<i class="bi-window ms-2"></i>',
         'attributes' => [
             'data-modal-url' => route('orders.advanced', $order->id),
         ]
