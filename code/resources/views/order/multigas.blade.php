@@ -1,14 +1,12 @@
 <div class="row">
     <div class="col">
-        <?php
-
+        @php
         $more_orders = ($aggregate->orders->count() > 1);
-
-        ?>
+        @endphp
 
         <x-larastrap::tabs>
             @foreach($aggregate->gas as $index => $gas)
-                <?php
+                @php
 
                 /*
                     Per ogni GAS coinvolto ricarico gli ordini dal database
@@ -19,7 +17,7 @@
                 $aggregate->load('orders');
                 $master_summary = $aggregate->reduxData();
 
-                ?>
+                @endphp
 
                 <x-larastrap::tabpane :active="$index == 0" :label="$gas->printableName()" icon="bi-list-task">
                     <div class="row">
@@ -33,7 +31,16 @@
                                     <h4>{{ $order->supplier->printableName() }}</h4>
                                 @endif
 
-                                @include('order.summary_ro', ['order' => $order, 'master_summary' => $master_summary])
+                                @php
+                                $mods = $order->applyStatusModifiers($master_summary);
+                                @endphp
+
+                                @include('order.summary_ro', [
+                                    'order' => $order,
+                                    'master_summary' => $master_summary,
+                                    'pending_modifiers' => $mods['pending'],
+                                    'shipped_modifiers' => $mods['shipped'],
+                                ])
                             @endforeach
                         </div>
                     </div>
@@ -46,13 +53,11 @@
                         @include('aggregate.files', ['aggregate' => $aggregate, 'managed_gas' => 0])
                     </div>
 
-                    <?php
-
+                    @php
                     App::make('GlobalScopeHub')->enable(false);
                     $aggregate->load('orders');
                     $master_summary = $aggregate->reduxData();
-
-                    ?>
+                    @endphp
 
                     <div class="col-md-12">
                         @foreach($aggregate->orders as $order)
@@ -60,7 +65,16 @@
                                 <h4>{{ $order->supplier->printableName() }}</h4>
                             @endif
 
-                            @include('order.summary_ro', ['order' => $order, 'master_summary' => $master_summary])
+                            @php
+                            $mods = $order->applyStatusModifiers($master_summary);
+                            @endphp
+
+                            @include('order.summary_ro', [
+                                'order' => $order,
+                                'master_summary' => $master_summary,
+                                'pending_modifiers' => $mods['pending'],
+                                'shipped_modifiers' => $mods['shipped'],
+                            ])
                         @endforeach
                     </div>
                 </div>

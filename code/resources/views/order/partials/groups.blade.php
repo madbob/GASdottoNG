@@ -8,7 +8,7 @@ if (is_null($order)) {
 
 @endphp
 
-@if(is_a($order, App\Order::class) && $order->aggregate && $order->aggregate->orders()->count() != 1)
+@if(is_a($order, App\Order::class) && $order->aggregate && $order->aggregate->orders->count() != 1)
     @foreach($order->circles as $circle)
         <x-larastrap::hidden name="circles[]" :value="$circle->id" />
     @endforeach

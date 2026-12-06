@@ -455,14 +455,16 @@ class Booking extends Model
 
     public function involvedCircles()
     {
-        if ($this->user->isFriend()) {
-            $user_circles = $this->user->parent->circles;
-        }
-        else {
-            $user_circles = $this->user->circles;
-        }
+        return $this->innerCache('all_circles', function ($obj) {
+            if ($obj->user->isFriend()) {
+                $user_circles = $obj->user->parent->circles;
+            }
+            else {
+                $user_circles = $obj->user->circles;
+            }
 
-        return $this->circles->merge($user_circles);
+            return $obj->circles->merge($user_circles);
+        });
     }
 
     public function printableName()
@@ -527,6 +529,7 @@ class Booking extends Model
         $modifiers = $this->order->involvedModifiers(false);
 
         foreach ($this->involvedCircles() as $circle) {
+            $circle->modifiers->each->setRelation('target', $circle);
             $modifiers = $modifiers->merge($circle->modifiers);
         }
 
@@ -596,7 +599,7 @@ class Booking extends Model
         }
     }
 
-    public function calculateModifiers($aggregate_data = null, $real = true)
+    private function calculateModifiers($aggregate_data = null, $real = true)
     {
         $values = new Collection();
 

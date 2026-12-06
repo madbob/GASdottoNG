@@ -14,7 +14,7 @@ $custom_buttons = [
     ]
 ];
 
-if ($order->bookings()->count() > 0) {
+if ($order->bookings->count() > 0) {
     $nodelete = true;
 
     $custom_buttons[] = [
@@ -30,7 +30,9 @@ else {
     $nodelete = false;
 }
 
-$shipped_modifiers = $order->applyModifiers($master_summary, 'shipped');
+$mods = $order->applyStatusModifiers($master_summary);
+$pending_modifiers = $mods['pending'];
+$shipped_modifiers = $mods['shipped'];
 
 @endphp
 
@@ -158,6 +160,7 @@ $shipped_modifiers = $order->applyModifiers($master_summary, 'shipped');
     @include('order.summary', [
         'order' => $order,
         'master_summary' => $master_summary,
+        'pending_modifiers' => $pending_modifiers,
         'shipped_modifiers' => $shipped_modifiers,
     ])
 

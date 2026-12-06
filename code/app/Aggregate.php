@@ -67,9 +67,10 @@ class Aggregate extends Model
     public function getCirclesAttribute(): Collection
     {
         $ret = new Collection();
+        $this->orders->loadMissing(['circles', 'circles.group']);
 
         foreach ($this->orders as $order) {
-            $ret = $ret->concat($order->circles()->with('group')->get());
+            $ret = $ret->concat($order->circles);
         }
 
         return $ret->unique();

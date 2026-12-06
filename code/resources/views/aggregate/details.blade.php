@@ -57,8 +57,9 @@
 						@php
 
 						$summary = $master_summary->orders[$order->id];
-						$pending_modifiers = $order->applyModifiers($master_summary, 'pending');
-						$shipped_modifiers = $order->applyModifiers($master_summary, 'shipped');
+                        $mods = $order->applyStatusModifiers($master_summary);
+						$pending_modifiers = $mods['pending'];
+						$shipped_modifiers = $mods['shipped'];
 
 						@endphp
 

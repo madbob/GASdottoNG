@@ -6,9 +6,6 @@ $columns = $currentgas->orders_display_columns;
 $table_identifier = 'summary-' . sanitizeId($order->id);
 $display_columns = App\Order::displayColumns();
 
-$pending_modifiers = $order->applyModifiers($master_summary, 'pending');
-$shipped_modifiers = $order->applyModifiers($master_summary, 'shipped');
-
 $products_modifiers = [];
 App\ModifiedValue::organizeForProducts($products_modifiers, $pending_modifiers, 'pending');
 App\ModifiedValue::organizeForProducts($products_modifiers, $shipped_modifiers, 'shipped');

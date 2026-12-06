@@ -36,6 +36,8 @@ class Order extends Model
 
     protected $keyType = 'string';
 
+    private $angryLoaded = false;
+
     protected function casts(): array
     {
         $just_date = 'datetime:Y-m-d';
@@ -463,20 +465,26 @@ class Order extends Model
      */
     public function angryBookings()
     {
-        $bookings = $this->bookings()->angryload()->get();
-
-        $bookings->loadMissing([
-            'modifiedValues', 'modifiedValues.modifier', 'modifiedValues.modifier.modifierType',
-            'products.modifiedValues', 'products.modifiedValues.modifier', 'products.modifiedValues.modifier.modifierType',
-            'user.circles', 'user.circles.modifiers', 'user.circles.modifiers.modifierType',
-        ]);
-
-        foreach ($bookings as $booking) {
-            $booking->setRelation('order', $this);
+        if ($this->angryLoaded) {
+            return $this->bookings;
         }
+        else {
+            $bookings = $this->bookings()->angryload()->get();
 
-        $this->setRelation('bookings', $bookings);
-        return $bookings;
+            $bookings->loadMissing([
+                'modifiedValues', 'modifiedValues.modifier', 'modifiedValues.modifier.modifierType',
+                'products.modifiedValues', 'products.modifiedValues.modifier', 'products.modifiedValues.modifier.modifierType',
+                'circles', 'user.circles', 'user.circles.modifiers', 'user.circles.modifiers.modifierType',
+            ]);
+
+            foreach ($bookings as $booking) {
+                $booking->setRelation('order', $this);
+            }
+
+            $this->setRelation('bookings', $bookings);
+            $this->angryLoaded = true;
+            return $bookings;
+        }
     }
 
     public function inPendingPackageState()
@@ -671,9 +679,7 @@ class Order extends Model
 
     public function involvedModifiers($include_groups = false)
     {
-        $key = 'involved_modifiers_' . ($include_groups ? 'groups' : 'no_groups');
-
-        return $this->innerCache($key, function ($obj) use ($include_groups) {
+        $all = $this->innerCache('involved_modifiers', function ($obj) {
             $modifiers = $obj->modifiers;
             $modifiers->each(fn($m) => $m->setRelation('target', $obj));
 
@@ -681,15 +687,13 @@ class Order extends Model
                 $modifiers = $modifiers->merge($product->modifiers);
             }
 
-            if ($include_groups) {
-                $managed_circles = [];
+            $managed_circles = [];
 
-                foreach ($this->bookings as $booking) {
-                    foreach ($booking->involvedCircles() as $circle) {
-                        if (isset($managed_circles[$circle->id]) === false) {
-                            $managed_circles[$circle->id] = true;
-                            $modifiers = $modifiers->merge($circle->modifiers);
-                        }
+            foreach ($this->bookings as $booking) {
+                foreach ($booking->involvedCircles() as $circle) {
+                    if (isset($managed_circles[$circle->id]) === false) {
+                        $managed_circles[$circle->id] = true;
+                        $modifiers = $modifiers->merge($circle->modifiers);
                     }
                 }
             }
@@ -698,6 +702,12 @@ class Order extends Model
                 return $mod->active;
             })->sortBy('priority');
         });
+
+        if ($include_groups == false) {
+            $all = $all->filter(fn($m) => $m->target_type != Circle::class);
+        }
+
+        return $all;
     }
 
     public function applyModifiers($aggregate_data = null, $enforce_status = false): Collection
@@ -751,19 +761,38 @@ class Order extends Model
             DB::rollback();
         }
 
-        return $modifiers;
+        /*
+            Qui restituisco una copia dei modificatori, onde evitare
+            sovrapposizioni quando calcolo gli stessi modificatori applicati su
+            valori diversi (e.g. sul prenotato e sul consegnato, cfr.
+            applyStatusModifiers())
+        */
+        return $modifiers->map(fn($m) => clone $m);
     }
 
-    /*
-        Questo restituisce l'ammontare totale dovuto al fornitore, includendo
-        sia il valore delle prenotazioni consegnate che quello degli eventuali
-        modificatori che coinvolgono il fornitore stesso.
-        Nota bene: un diverso approccio sarebbe quello di fare la somma diretta
-        del totale dei movimenti che fanno riferimento alle prenotazioni
-        dell'ordine, ma ci sarebbero comunque da considerare i movimenti
-        innescati dai modificatori con uno specifico tipo (che a volte impattano
-        sul saldo del fornitore, ma a volte no)
-    */
+    /**
+     * Per recuperare i modificatori applicati sia sul prenotato che sul
+     * consegnato dell'ordine. Le due operazioni sono aggregate qui per
+     * concentrare eventuali attività di ottimizzazione
+     */
+    public function applyStatusModifiers($aggregate_data = null)
+    {
+        return [
+            'shipped' => $this->applyModifiers($aggregate_data, 'shipped'),
+            'pending' => $this->applyModifiers($aggregate_data, 'pending'),
+        ];
+    }
+
+    /**
+     * Questo restituisce l'ammontare totale dovuto al fornitore, includendo
+     * sia il valore delle prenotazioni consegnate che quello degli eventuali
+     * modificatori che coinvolgono il fornitore stesso.
+     * Nota bene: un diverso approccio sarebbe quello di fare la somma diretta
+     * del totale dei movimenti che fanno riferimento alle prenotazioni
+     * dell'ordine, ma ci sarebbero comunque da considerare i movimenti
+     * innescati dai modificatori con uno specifico tipo (che a volte impattano
+     * sul saldo del fornitore, ma a volte no)
+     */
     public function fullSupplierValue($aggregate_data, $modifiers)
     {
         $total = $aggregate_data->price_delivered;
@@ -802,8 +831,9 @@ class Order extends Model
 
         $ret = [];
 
-        $pending_modifiers = ModifiedValue::aggregateByType($this->applyModifiers($master_summary, 'pending'));
-        $shipped_modifiers = ModifiedValue::aggregateByType($this->applyModifiers($master_summary, 'shipped'));
+        $mods = $this->applyStatusModifiers($master_summary);
+        $pending_modifiers = ModifiedValue::aggregateByType($mods['pending']);
+        $shipped_modifiers = ModifiedValue::aggregateByType($mods['shipped']);
 
         foreach ($pending_modifiers as $pending_id => $pending_mod) {
             foreach ($shipped_modifiers as $shipped_id => $shipped_mod) {

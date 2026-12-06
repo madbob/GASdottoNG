@@ -1,4 +1,12 @@
-<?php $summary = $master_summary->orders[$order->id] ?>
+@php
+
+$summary = $master_summary->orders[$order->id];
+
+$mods = $order->applyStatusModifiers($master_summary);
+$pending_modifiers = $mods['pending'];
+$shipped_modifiers = $mods['shipped'];
+
+@endphp
 
 <x-larastrap::mform :obj="$order" nosave nodelete>
     <div class="row">
@@ -35,7 +43,12 @@
 
     <hr/>
 
-    @include('order.summary_ro', ['order' => $order, 'master_summary' => $master_summary])
+    @include('order.summary_ro', [
+        'order' => $order,
+        'master_summary' => $master_summary,
+        'pending_modifiers' => $pending_modifiers,
+        'shipped_modifiers' => $shipped_modifiers,
+    ])
 
     @can('supplier.shippings', $order->supplier)
         @include('order.annotations', ['order' => $order])

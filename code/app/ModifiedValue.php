@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 use Carbon\Carbon;
 
 /**
-    @property-read BookedProduct|Booking|null $target
+ * @property-read BookedProduct|Booking|null $target
  */
 class ModifiedValue extends Model
 {

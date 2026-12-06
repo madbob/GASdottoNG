@@ -1220,8 +1220,9 @@ class ModifiersServiceTest extends TestCase
 
         $order = app()->make('OrdersService')->show($this->order->id);
         $summary = $order->aggregate->reduxData();
-        $pending_modifiers = $order->applyModifiers($summary, 'pending');
-        $shipped_modifiers = $order->applyModifiers($summary, 'shipped');
+        $mods = $order->applyStatusModifiers($summary);
+        $pending_modifiers = $mods['pending'];
+        $shipped_modifiers = $mods['shipped'];
 
         $this->assertFalse($pending_modifiers->isEmpty());
         $this->assertFalse($shipped_modifiers->isEmpty());

@@ -161,12 +161,20 @@ class OrdersController extends BackedController
 
         if ($format == 'summary') {
             $master_summary = $order->aggregate->reduxData();
+            $mods = $order->applyStatusModifiers($master_summary);
+
+            $data = [
+                'order' => $order,
+                'master_summary' => $master_summary,
+                'pending_modifiers' => $mods['pending'],
+                'shipped_modifiers' => $mods['shipped'],
+            ];
 
             if ($request->user()->can('supplier.orders', $order->supplier)) {
-                return view('order.summary', ['order' => $order, 'master_summary' => $master_summary]);
+                return view('order.summary', $data);
             }
             else {
-                return view('order.summary_ro', ['order' => $order, 'master_summary' => $master_summary]);
+                return view('order.summary_ro', $data);
             }
         }
         else {

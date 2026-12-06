@@ -12,12 +12,6 @@ $categories = $products->pluck('category_id')->toArray();
 $categories = array_unique($categories);
 $categories = App\Category::whereIn('id', $categories)->orderBy('name', 'asc')->get()->pluck('name')->toArray();
 
-$pending_modifiers = $order->applyModifiers($master_summary, 'pending');
-
-if (isset($shipped_modifiers) == false) {
-    $shipped_modifiers = $order->applyModifiers($master_summary, 'shipped');
-}
-
 $products_modifiers = [];
 App\ModifiedValue::organizeForProducts($products_modifiers, $pending_modifiers, 'pending');
 App\ModifiedValue::organizeForProducts($products_modifiers, $shipped_modifiers, 'shipped');
@@ -275,7 +269,7 @@ foreach($display_columns as $identifier => $metadata) {
                                 @case('price_delivered')
                                     <span class="order-summary-order-price_delivered">
                                         {{ printablePriceCurrency($summary->price_delivered ?? 0) }}
-                                        @if($order->bookings()->where('status', 'saved')->count() != 0)
+                                        @if($order->bookings->firstWhere('status', 'saved'))
                                             <span class="ms-2 text-black" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-content="{{ __('texts.orders.help.pending_saved_bookings') }}">
                                                 <i class="bi-exclamation-circle"></i>
                                             </span>
