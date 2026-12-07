@@ -37,7 +37,7 @@ class PrintParams
         $this->status = $request['status'] ?? 'pending';
         $this->include_missing = $request['include_missing'] ?? 'no';
         $this->include_products_summary = $request['include_products_summary'] ?? 'no';
-        $this->isolate_friends = ($request['isolate_friends'] ?? false);
+        $this->isolate_friends = (($request['isolate_friends'] ?? 'no') == 'yes');
         $this->extra_modifiers = ($request['extra_modifiers'] ?? false);
 
         $this->required_fields = $request['fields'] ?? [];
