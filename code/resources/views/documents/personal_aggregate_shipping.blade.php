@@ -29,6 +29,7 @@
         $super_total_booked = 0;
         $super_total_delivered = 0;
         $allAggregatedModifiers = [];
+        $allSummary = [];
         @endphp
 
         @foreach($bookings as $super_booking)
@@ -36,7 +37,9 @@
                 @continue
             @endif
 
-            <?php $booked_cell_value = $delivered_cell_value = 0 ?>
+            @php
+            $booked_cell_value = $delivered_cell_value = 0;
+            @endphp
 
             <table border="1" style="width: 100%" nobr="true">
                 <thead>
@@ -61,10 +64,77 @@
 
                             $valid_bookings++;
 
+                            $supplier_name = $booking->order->supplier->printableName();
+                            if (!isset($allSummary[$supplier_name])) {
+                                $allSummary[$supplier_name] = [];
+                            }
+
+                            $local_values = [];
+
+                            foreach ($booking->products as $product) {
+                                if ($product->variants->isEmpty() == false) {
+                                    foreach ($product->variants as $variant) {
+                                        if (!empty($variant->quantity) || !empty($variant->delivered)) {
+                                            $local_values[] = [
+                                                $product->product,
+                                                sprintf('%s - %s', $product->product->printableName(), $variant->printableName()),
+                                                $variant->quantity,
+                                                $variant->quantityValue(),
+                                                $variant->delivered,
+                                                $variant->deliveredValue(),
+                                            ];
+                                        }
+                                    }
+                                }
+                                else {
+                                    if (!empty($product->quantity) || !empty($product->delivered)) {
+                                        $local_values[] = [
+                                            $product->product,
+                                            $product->product->printableName(),
+                                            $product->quantity,
+                                            $product->getValue('booked'),
+                                            $product->delivered,
+                                            $product->getValue('delivered'),
+                                        ];
+                                    }
+                                }
+                            }
+
+                            $local_rows = [];
+
+                            foreach($local_values as $value) {
+                                $product = $value[0];
+                                $name = $value[1];
+
+                                if (!isset($allSummary[$supplier_name][$name])) {
+                                    $allSummary[$supplier_name][$name] = [
+                                        $product,
+                                        $name,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                    ];
+                                }
+
+                                $allSummary[$supplier_name][$name][2] += $value[2];
+                                $allSummary[$supplier_name][$name][3] += $value[3];
+                                $allSummary[$supplier_name][$name][4] += $value[4];
+                                $allSummary[$supplier_name][$name][5] += $value[5];
+
+                                $local_rows[] = [
+                                    $name,
+                                    printableQuantity($value[2], $product->measure->discrete, 2, ','),
+                                    printablePriceCurrency($value[3], ','),
+                                    printableQuantity($value[4], $product->measure->discrete, 2, ','),
+                                    printablePriceCurrency($value[5], ','),
+                                ];
+                            }
+
                             @endphp
 
                             <tr>
-                                <td colspan="5"><strong>{{ $booking->order->supplier->printableName() }}</strong></td>
+                                <td colspan="5"><strong>{{ $supplier_name }}</strong></td>
                             </tr>
 
                             <tr>
@@ -75,30 +145,12 @@
                                 <td width="15%">&nbsp;</td>
                             </tr>
 
-                            @foreach($booking->products as $product)
-                                @if($product->variants->isEmpty() == false)
-                                    @foreach($product->variants as $variant)
-                                        @if(!empty($variant->quantity) || !empty($variant->delivered))
-                                            <tr>
-                                                <td>{{ $product->product->printableName() }}</td>
-                                                <td>{{ printableQuantity($variant->quantity, $product->product->measure->discrete, 2, ',') }} {{ $variant->printableName() }}</td>
-                                                <td>{{ printablePriceCurrency($variant->quantityValue(), ',') }}</td>
-                                                <td>{{ printableQuantity($variant->delivered, $product->product->measure->discrete, 2, ',') }} {{ $variant->printableName() }}</td>
-                                                <td>{{ printablePriceCurrency($variant->deliveredValue(), ',') }}</td>
-                                            </tr>
-                                        @endif
+                            @foreach($local_rows as $row)
+                                <tr>
+                                    @foreach($row as $value)
+                                        <td>{{ $value }}</td>
                                     @endforeach
-                                @else
-                                    @if(!empty($product->quantity) || !empty($product->delivered))
-                                        <tr>
-                                            <td>{{ $product->product->printableName() }}</td>
-                                            <td>{{ printableQuantity($product->quantity, $product->product->measure->discrete, 2, ',') }}</td>
-                                            <td>{{ printablePriceCurrency($product->getValue('booked'), ',') }}</td>
-                                            <td>{{ printableQuantity($product->delivered, $product->product->measure->discrete, 2, ',') }}</td>
-                                            <td>{{ printablePriceCurrency($product->getValue('delivered'), ',') }}</td>
-                                        </tr>
-                                    @endif
-                                @endif
+                                </tr>
                             @endforeach
                         @endif
                     @endforeach
@@ -133,6 +185,52 @@
         @endforeach
 
         @if($valid_bookings > 1)
+            <hr>
+            <p>&nbsp;</p>
+
+            @php
+            ksort($allSummary);
+            @endphp
+
+            <table border="1" style="width: 100%" nobr="true">
+                <thead>
+                    <tr>
+                        <th scope="col" colspan="5">
+                            <strong>{{ __('texts.supplier.all') }}</strong>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($allSummary as $supplier_name => $products)
+                        @php
+                        ksort($products);
+                        @endphp
+
+                        <tr>
+                            <td colspan="5"><strong>{{ $supplier_name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td width="40%"><strong>{{ __('texts.products.name') }}</strong></td>
+                            <td width="15%"><strong>{{ __('texts.orders.booking.statuses.booked') }}</strong></td>
+                            <td width="15%">&nbsp;</td>
+                            <td width="15%"><strong>{{ __('texts.orders.booking.statuses.shipped') }}</strong></td>
+                            <td width="15%">&nbsp;</td>
+                        </tr>
+
+                        @foreach($products as $row)
+                            <tr>
+                                <td>{{ $row[1] }}</td>
+                                <td>{{ printableQuantity($row[2], $row[0]->measure->discrete, 2, ',') }}</td>
+                                <td>{{ printablePriceCurrency($row[3], ',') }}</td>
+                                <td>{{ printableQuantity($row[4], $row[0]->measure->discrete, 2, ',') }}</td>
+                                <td>{{ printablePriceCurrency($row[5], ',') }}</td>
+                            </tr>
+                        @endforeach
+                    @endforeach
+                </tbody>
+            </table>
+            <p>&nbsp;</p>
+
             <table border="1" style="width: 100%" nobr="true">
                 <thead>
                     <tr>

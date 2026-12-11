@@ -36,7 +36,7 @@ $master_summary = $aggregate->reduxData();
     @if($controllable && ($shippable_status || $shipped_status))
         <div class="col-12">
             <div class="row gray-row order-extras mb-3">
-                <div class="col-6">
+                <div class="col-12 col-md-6">
                     @php
 
                     if ($shippable_status) {
