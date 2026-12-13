@@ -37,7 +37,6 @@ class Movement extends Model
     protected static function boot()
     {
         parent::boot();
-        static::initTrackingEvents();
         static::addGlobalScope(new RestrictedGAS('registerer', true));
     }
 

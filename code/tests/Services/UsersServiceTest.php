@@ -214,6 +214,7 @@ class UsersServiceTest extends TestCase
         $this->assertTrue(Hash::check('password', $newUser->password));
         $this->assertEquals('rossi mario', $newUser->printableName());
         $this->assertEquals(0, $newUser->pending_balance);
+        $this->assertEquals($this->userWithAdminPerm->id, $newUser->updated_by);
     }
 
     /*
@@ -377,6 +378,7 @@ class UsersServiceTest extends TestCase
 
         $this->assertNotEquals($user->birthday, $updatedUser->birthday);
         $this->assertEquals(0, $updatedUser->pending_balance);
+        $this->assertEquals($this->userWithAdminPerm->id, $updatedUser->updated_by);
     }
 
     /*
@@ -495,6 +497,7 @@ class UsersServiceTest extends TestCase
         foreach ($user->contacts as $contact) {
             $this->assertEquals($user->id, $contact->target_id);
             $this->assertEquals(get_class($user), $contact->target_type);
+            $this->assertEquals($user->id, $contact->target->id);
             $this->assertNotEquals('???', $contact->type_name);
             $tested_types[] = $contact->type;
 

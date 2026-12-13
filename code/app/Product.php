@@ -35,12 +35,6 @@ class Product extends Model
         'active' => 'boolean',
     ];
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::initTrackingEvents();
-    }
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

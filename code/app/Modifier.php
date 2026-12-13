@@ -18,12 +18,6 @@ class Modifier extends Model
 {
     use Cachable, GASModel, TracksUpdater;
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::initTrackingEvents();
-    }
-
     public function modifierType(): BelongsTo
     {
         return $this->belongsTo(ModifierType::class);

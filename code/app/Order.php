@@ -52,7 +52,6 @@ class Order extends Model
     protected static function boot()
     {
         parent::boot();
-        static::initTrackingEvents();
         static::addGlobalScope(new RestrictedGAS('aggregate.gas'));
     }
 

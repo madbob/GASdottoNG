@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
 
 /**
-    @property-read Booking|Gas|Invoice|Order|Supplier|null $target
+ * @property-read Booking|Gas|Invoice|Order|Supplier|null $target
  */
 class Balance extends Model
 {

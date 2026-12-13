@@ -40,12 +40,6 @@ class Supplier extends Model
         'created' => AttachableToGas::class,
     ];
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::initTrackingEvents();
-    }
-
     public static function commonClassName()
     {
         return __('texts.orders.supplier');

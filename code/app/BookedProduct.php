@@ -26,12 +26,6 @@ class BookedProduct extends Model
 
     protected $touches = ['booking'];
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::initTrackingEvents();
-    }
-
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

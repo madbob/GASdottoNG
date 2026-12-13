@@ -27,7 +27,6 @@ class Invoice extends Model implements Datable
     protected static function boot()
     {
         parent::boot();
-        static::initTrackingEvents();
         static::addGlobalScope(new RestrictedGAS());
     }
 

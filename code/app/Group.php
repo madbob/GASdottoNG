@@ -22,12 +22,6 @@ class Group extends Model
 
     protected $keyType = 'string';
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::initTrackingEvents();
-    }
-
     public function circles(): HasMany
     {
         return $this->hasMany(Circle::class);

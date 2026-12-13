@@ -42,8 +42,6 @@ class Booking extends Model
     {
         parent::boot();
 
-        static::initTrackingEvents();
-
         /*
             Questo è per limitare le prenotazioni a quelle effettivamente
             accessibili nel GAS corrente

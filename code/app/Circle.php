@@ -24,12 +24,6 @@ class Circle extends Model
 
     protected $keyType = 'string';
 
-    protected static function boot()
-    {
-        parent::boot();
-        static::initTrackingEvents();
-    }
-
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);

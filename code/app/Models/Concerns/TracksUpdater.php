@@ -19,6 +19,12 @@ use App\User;
 
 trait TracksUpdater
 {
+    public static function bootTracksUpdater()
+    {
+        static::creating(fn ($model) => self::updateUser($model));
+        static::updating(fn ($model) => self::updateUser($model));
+    }
+
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
@@ -45,16 +51,5 @@ trait TracksUpdater
                 $model->updated_by = $user->id;
             }
         }
-    }
-
-    /**
-     * Questa funzione va invocata nel method boot() del Model, ed inizializza
-     * gli eventi che permettono di aggiornare automaticamente l'informazione
-     * sull'utente che ha modificato per l'ultima volta l'entità
-     */
-    protected static function initTrackingEvents(): void
-    {
-        static::creating(fn ($model) => self::updateUser($model));
-        static::updating(fn ($model) => self::updateUser($model));
     }
 }
