@@ -191,9 +191,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('movtypes/{id}/post_feedback', 'MovementTypesController@postFeedback')->name('movtypes.feedback');
         Route::get('movtypes/{id}/brokenmodifier', 'MovementTypesController@brokenModifier')->name('movtypes.notifybrokenmodifier');
 
-        Route::get('import/esmodal', 'ImportController@esModal')->name('import.esmodal');
+        Route::get('import/esmodal', 'ImportController@esModal')->name('import.integrations.esmodal');
+        Route::get('import/nodesmodal', 'ImportController@nodesModal')->name('import.integrations.nodesmodal');
         Route::post('import/csv', 'ImportController@postCsv');
-        Route::get('import/gdxp', 'ImportController@getGdxp');
+        Route::get('import/gdxp', 'ImportController@getGdxp')->name('import.gdxp');
         Route::post('import/gdxp', 'ImportController@postGdxp');
 
         Route::middleware('password.confirm')->group(function() {

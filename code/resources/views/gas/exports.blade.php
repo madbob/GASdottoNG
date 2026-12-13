@@ -9,6 +9,10 @@
                         <x-larastrap::check name="es_integration" tlabel="gas.enable_hub" tpophelp="gas.help.enable_hub" />
                     @endif
 
+                    @if(env('NODES_URL'))
+                        <x-larastrap::check name="nodes_integration" tlabel="gas.enable_nodes" tpophelp="gas.help.enable_nodes" />
+                    @endif
+
                     <x-larastrap::text name="csv_separator" tlabel="gas.csv_separator" tpophelp="gas.help.csv_separator" />
                 </div>
             </x-larastrap::form>

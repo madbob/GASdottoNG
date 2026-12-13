@@ -136,6 +136,7 @@ class GasController extends Controller
     {
         $gas->setManyConfigs($request, [
             'es_integration',
+            'nodes_integration',
             'csv_separator',
         ]);
     }

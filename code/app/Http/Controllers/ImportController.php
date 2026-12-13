@@ -17,7 +17,14 @@ class ImportController extends Controller
     {
         $entries = App::make('RemoteRepository')->getList();
 
-        return view('import.esmodal', ['entries' => $entries]);
+        return view('import.integrations.esmodal', ['entries' => $entries]);
+    }
+
+    public function nodesModal(Request $request)
+    {
+        $entries = App::make('NodesClient')->getList();
+
+        return view('import.integrations.nodesmodal', ['entries' => $entries]);
     }
 
     public function postCsv(Request $request)
@@ -126,7 +133,11 @@ class ImportController extends Controller
 
             $data = $this->readGdxpFile($archivepath, false, null);
 
-            return view('import.gdxpsummary', ['data' => $data, 'path' => $archivepath]);
+            return view('import.gdxpsummary', [
+                'data' => $data,
+                'path' => $archivepath,
+                'remoteid' => $request->input('remoteid'),
+            ]);
         }
         elseif ($step == 'run') {
             DB::beginTransaction();
@@ -139,8 +150,17 @@ class ImportController extends Controller
                 $data = $this->readGdxpFile($archivepath, true, $request->input('supplier_update'));
             }
 
-            unlink($archivepath);
+            $remoteid = $request->input('remoteid');
+            if ($remoteid) {
+                foreach($data as $d) {
+                    $d->remote_listid = $remoteid;
+                    $d->save();
+                }
+            }
+
             DB::commit();
+
+            unlink($archivepath);
 
             return view('import.gdxpfinal', ['data' => $data]);
         }

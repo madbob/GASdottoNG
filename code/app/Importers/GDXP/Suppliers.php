@@ -3,6 +3,7 @@
 namespace App\Importers\GDXP;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 
 use App\Supplier;
 use App\Contact;
@@ -37,7 +38,7 @@ class Suppliers extends GDXPImporter
                     break;
 
                 default:
-                    \Log::warning('Attributo GDXP non riconosciuto: ' . $c->getName());
+                    Log::warning('Attributo GDXP non riconosciuto: ' . $c->getName());
                     break;
             }
         }
@@ -46,6 +47,47 @@ class Suppliers extends GDXPImporter
         $supplier->setRelation('orders', $orders);
 
         return $supplier;
+    }
+
+    private static function retrieveProductXml($supplier, $product_xml)
+    {
+        $filterable = false;
+        $query = $supplier->products();
+
+        foreach ($product_xml->children() as $a_child) {
+            if ($a_child->getName() == 'name') {
+                $query->orWhere('name', html_entity_decode((string) $a_child));
+                $filterable = true;
+            }
+            else if ($a_child->getName() == 'code') {
+                $query->orWhere('code', html_entity_decode((string) $a_child));
+                $filterable = true;
+            }
+        }
+
+        if ($filterable) {
+            return $query->first();
+        }
+        else {
+            return null;
+        }
+    }
+
+    private static function retrieveProductJson($supplier, $product_json)
+    {
+        $pname = $product_json->name;
+        $psku = $product_json->sku ?? '';
+        $ex_product = null;
+
+        if (filled($psku)) {
+            $ex_product = $supplier->products()->where('supplier_code', $psku)->first();
+        }
+
+        if (is_null($ex_product)) {
+            $ex_product = $supplier->products()->where('name', $pname)->first();
+        }
+
+        return $ex_product;
     }
 
     public static function importXML($xml, $replace)
@@ -95,14 +137,7 @@ class Suppliers extends GDXPImporter
 
                 case 'products':
                     foreach ($c->children() as $a) {
-                        $ex_product = null;
-
-                        foreach ($a->children() as $a_child) {
-                            if ($a_child->getName() == 'name') {
-                                $ex_product = $supplier->products()->where('name', html_entity_decode((string) $a_child))->first();
-                                break;
-                            }
-                        }
+                        $ex_product = self::retrieveProductXml($supplier, $a);
 
                         $product = Products::importXML($a, $ex_product->id ?? null, $supplier->id);
                         $product->supplier_id = $supplier->id;
@@ -126,7 +161,7 @@ class Suppliers extends GDXPImporter
                     break;
 
                 default:
-                    \Log::warning('Attributo GDXP non riconosciuto: ' . $c->getName());
+                    Log::warning('Attributo GDXP non riconosciuto: ' . $c->getName());
                     break;
             }
         }
@@ -159,7 +194,7 @@ class Suppliers extends GDXPImporter
         return $supplier;
     }
 
-    public static function importJSON($master, $json, $replace)
+    public static function importJSON($master, $json, $replace): Supplier
     {
         if (is_null($replace)) {
             $supplier = new Supplier();
@@ -191,18 +226,7 @@ class Suppliers extends GDXPImporter
         }
 
         foreach ($json->products as $json_product) {
-            $pname = $json_product->name;
-            $psku = $json_product->sku ?? '';
-            $ex_product = null;
-
-            if (empty($psku) === false) {
-                $ex_product = $supplier->products()->where('supplier_code', $psku)->first();
-            }
-
-            if (is_null($ex_product)) {
-                $ex_product = $supplier->products()->where('name', $pname)->first();
-            }
-
+            $ex_product = self::retrieveProductJson($supplier, $json_product);
             Products::importJSON($supplier, $json_product, $ex_product->id ?? null);
         }
 

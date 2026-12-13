@@ -7,7 +7,12 @@ return [
         'folder' => env('STORAGE_FOLDER')
     ],
 
-    'hub' => [
-        'url' => env('HUB_URL')
+    'remote_index' => [
+        'hub' => [
+            'url' => env('HUB_URL')
+        ],
+        'nodes' => [
+            'url' => env('NODES_URL')
+        ],
     ],
 ];

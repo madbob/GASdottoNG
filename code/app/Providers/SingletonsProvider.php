@@ -22,8 +22,9 @@ class SingletonsProvider extends ServiceProvider implements DeferrableProvider
             \App\Singletons\MovementsHub::class,
             \App\Singletons\ReduxBoost::class,
             \App\Singletons\OrderNumbersDispatcher::class,
-            \App\Singletons\RemoteRepository::class,
             \App\Singletons\TempCache::class,
+            \App\Singletons\RemoteRepository::class,
+            \App\Singletons\NodesClient::class,
         ];
     }
 

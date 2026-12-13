@@ -3,8 +3,14 @@
         <x-larastrap::wizardform :action="url('import/gdxp?step=run')">
             <input type="hidden" name="path" value="{{ $path }}">
 
+            @if($remoteid)
+                <input type="hidden" name="remoteid" value="{{ $remoteid }}">
+            @endif
+
             @foreach($data as $supplier)
-                <?php $existing = App\Supplier::where('name', $supplier->name)->orWhere('vat', $supplier->vat)->first() ?>
+                @php
+                $existing = App\Supplier::where('name', $supplier->name)->orWhere('vat', $supplier->vat)->first();
+                @endphp
 
                 @if($supplier->orders->isEmpty() == false)
                     <x-larastrap::enclose :obj="$supplier->orders->first()">

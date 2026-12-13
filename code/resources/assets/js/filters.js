@@ -45,6 +45,10 @@ class Filters {
             this.tableFilters($(e.currentTarget).closest('.table-filters').attr('data-table-target'));
         });
 
+        $('.div-text-filter', container).keyup((e) => {
+            this.divFilters($(e.currentTarget).attr('data-div-target'));
+        });
+
         $('.table-sorter a', container).click(function(e) {
     		e.preventDefault();
             let target = $($(this).closest('.table-sorter').attr('data-table-target'));
@@ -265,6 +269,50 @@ class Filters {
         });
 
         this.compactFilter('table' + table_id, 'tbody tr', false);
+    }
+
+    static divFilters(div_id)
+    {
+        let filters = $('[data-div-target="' + div_id + '"]');
+        let div = $(div_id);
+        let elements = div.find('> .row');
+
+        elements.each((rindex, row) => {
+            let display = true;
+            row = $(row);
+
+            filters.each((index, filter) => {
+                filter = $(filter);
+
+                let text = filter.val().toLowerCase();
+                if (text == '') {
+                    display = display && true;
+                }
+                else {
+                    display = false;
+
+                    row.find('.text-filterable-cell').each((findex, filterable) => {
+                        if ($(filterable).text().toLowerCase().indexOf(text) != -1) {
+                            display = true;
+                            return false;
+                        }
+                    });
+
+                    console.log(row.find('.text-filterable-cell').length)
+                }
+
+                /*
+                    Se almeno una condizione del filtro determina che l'elemento
+                    non deve essere visualizzato, evito di valutare le altre ed
+                    esco subito dal ciclo each()
+                */
+                if (display === false) {
+                    return false;
+                }
+            });
+
+            row.toggleClass('hidden', (display === false));
+        });
     }
 
     static iconsLegendTrigger(node, legend_class)

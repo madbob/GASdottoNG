@@ -23,7 +23,11 @@
             @endcan
 
             @if($currentgas->getConfig('es_integration'))
-                <x-larastrap::ambutton tlabel="supplier.remote_index" :data-modal-url="route('import.esmodal')" />
+                <x-larastrap::ambutton tlabel="supplier.remote_index" :data-modal-url="route('import.integrations.esmodal')" />
+            @endif
+
+            @if($currentgas->getConfig('nodes_integration'))
+                <x-larastrap::ambutton tlabel="supplier.remote_index" :data-modal-url="route('import.integrations.nodesmodal')" />
             @endif
         </div>
     </div>
