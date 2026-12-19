@@ -4,6 +4,8 @@ namespace Tests;
 
 use Illuminate\Support\Str;
 
+use App\Helpers\Files;
+
 class FormattersTest extends TestCase
 {
     public function test_printable_price()
@@ -70,9 +72,9 @@ class FormattersTest extends TestCase
 
     public function test_human_size_to_bytes()
     {
-        $this->assertEquals(1024, humanSizeToBytes('1k'));
-        $this->assertEquals(2202009, humanSizeToBytes('2.1M'));
-        $this->assertEquals(1073741824, humanSizeToBytes('1G'));
+        $this->assertEquals(1024, Files::humanSizeToBytes('1k'));
+        $this->assertEquals(2202009, Files::humanSizeToBytes('2.1M'));
+        $this->assertEquals(1073741824, Files::humanSizeToBytes('1G'));
     }
 
     public function test_unroll_periodic_weekly()

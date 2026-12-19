@@ -7,6 +7,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
 use PDF;
 
+use App\Helpers\Files;
 use App\Helpers\CirclesFilter;
 use App\Printers\Concerns\Orders;
 use App\Printers\Components\Document;
@@ -170,7 +171,7 @@ class Aggregate extends Printer
         }
 
         $archivepath = sprintf('%s/prenotazioni.zip', $working_dir);
-        zipAll($archivepath, $files);
+        Files::zipAll($archivepath, $files);
 
         return response()->download($archivepath)->deleteFileAfterSend(true);
     }

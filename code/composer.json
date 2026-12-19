@@ -19,6 +19,7 @@
         "laravel/ui": "^4.0",
         "lavary/laravel-menu": "^1.8",
         "league/csv": "^9.6",
+        "league/flysystem-aws-s3-v3": "^3.35",
         "madbob/larastrap": "^1.9",
         "madbob/laravel-queue-loopback": "^0.8.0",
         "mike-bronner/laravel-model-caching": "^13.0",
@@ -61,10 +62,8 @@
             "app/Helpers/Prices.php",
             "app/Helpers/Accounting.php",
             "app/Helpers/Orders.php",
-            "app/Helpers/Files.php",
             "app/Helpers/Locale.php",
-            "app/Helpers/Components.php",
-            "app/Helpers/Status.php"
+            "app/Helpers/Components.php"
         ]
     },
     "autoload-dev": {

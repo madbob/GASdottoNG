@@ -10,6 +10,8 @@ use Intervention\Image\Typography\FontFactory;
 use Intervention\Image\Format;
 use Intervention\Image\Alignment;
 
+use App\Helpers\Files;
+
 trait DispatchPictures
 {
     private function generateAvatar($obj)
@@ -44,7 +46,7 @@ trait DispatchPictures
             return response()->download($path);
         }
         else {
-            return downloadFile($obj, 'picture');
+            return Files::downloadFile($obj, 'picture');
         }
     }
 

@@ -4,6 +4,7 @@ return [
     'network' => env('GASDOTTO_NET'),
 
     'storage' => [
+        'disk' => env('FILESYSTEM_FILES', 'local'),
         'folder' => env('STORAGE_FOLDER')
     ],
 

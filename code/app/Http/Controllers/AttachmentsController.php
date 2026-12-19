@@ -86,8 +86,9 @@ class AttachmentsController extends Controller
             return redirect($a->url);
         }
         else {
-            if (file_exists($a->path)) {
-                return response()->download($a->path);
+            $disk = gas_storage_disk();
+            if ($disk->exists($a->path)) {
+                return $disk->download($a->path);
             }
             else {
                 Log::error('File non trovato: ' . $a->path);

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Services\Concerns\ExportsCatalogue;
 use App\Services\Concerns\DispatchPictures;
 use App\Exceptions\AuthException;
+use App\Helpers\Files;
 use App\Supplier;
 
 class SuppliersService extends BaseService
@@ -127,7 +128,7 @@ class SuppliersService extends BaseService
                 return $supplier;
             });
 
-            handleFileUpload($request, $supplier, 'picture');
+            Files::handleFileUpload($request, $supplier, 'picture');
         }
         catch (\Exception $e) {
             Log::error('Errore aggiornamento fornitore: ' . $e->getMessage() . ' - ' . print_r($request, true));

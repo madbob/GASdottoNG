@@ -22,7 +22,9 @@
                 @endif
 
                 <x-larastrap::field tlabel="generic.attachment">
-                    <x-larastrap::file name="file" :attributes="['data-max-size' => serverMaxUpload()]" squeeze="true" />
+                    <x-larastrap::file name="file" :attributes="[
+                        'data-max-size' => App\Helpers\Files::serverMaxUpload(),
+                    ]" squeeze="true" />
 
                     <div class="mt-2">
                         @foreach($invoice->attachments as $attachment)

@@ -1,15 +1,22 @@
 <?php
 
 use Illuminate\Support\Env;
+use Illuminate\Support\Facades\Storage;
+
+function gas_storage_disk()
+{
+    $disk = config('gasdotto.storage.disk', 'local');
+    return Storage::disk($disk);
+}
 
 /**
  * Se la variabile d'ambiente STORAGE_FOLDER è definita, tutti i files vengono
- * conservati nella cartella (contenuta in storage/) con quel nome.
+ * conservati nella cartella con quel nome.
  * Utile per isolare i files in configurazioni multi-GAS
  */
-function gas_storage_path($path = null, $folder = false)
+function gas_storage_path(?string $path = null, bool $folder = false): string
 {
-    $ret = storage_path();
+    $ret = '';
 
     $local = config('gasdotto.storage.folder', null);
     if ($local != null) {
@@ -20,8 +27,9 @@ function gas_storage_path($path = null, $folder = false)
         $ret .= sprintf('/%s', $path);
     }
 
-    if ($folder && file_exists($ret) === false) {
-        mkdir($ret, 0777);
+    $disk = gas_storage_disk();
+    if ($folder && $disk->exists($ret) === false) {
+        $disk->makeDirectory($ret);
     }
 
     return $ret;
@@ -42,7 +50,7 @@ function gas_storage_path($path = null, $folder = false)
  * locale dal valore di APP_URL (che nel frattempo è stato letto dal file .env
  * giusto)
  */
-function envFile()
+function envFile(): string
 {
     if (global_multi_installation()) {
         $instance = null;

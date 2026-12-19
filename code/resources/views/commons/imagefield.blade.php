@@ -10,7 +10,9 @@ $url = $obj && $valuefrom ? $obj->$valuefrom : '';
 
 <x-larastrap::field :pophelp="$help_popover" :label="$label">
     <div class="img-preview">
-        <x-larastrap::file :name="$name" :attributes="['data-max-size' => serverMaxUpload()]" squeeze="true" />
+        <x-larastrap::file :name="$name" :attributes="[
+            'data-max-size' => App\Helpers\Files::serverMaxUpload(),
+        ]" squeeze="true" />
 
         @if($set)
             <img src="{{ $url }}" class="img-fluid" alt="{{ $label }}">

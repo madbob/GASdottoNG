@@ -8,6 +8,6 @@ class AttachmentObserver
 {
     public function deleted(Attachment $attachment)
     {
-        @unlink($attachment->path);
+        gas_storage_disk()->delete($attachment->path);
     }
 }

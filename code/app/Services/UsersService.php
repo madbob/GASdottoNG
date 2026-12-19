@@ -12,6 +12,7 @@ use App\Services\Concerns\DispatchPictures;
 use App\Exceptions\IllegalArgumentException;
 use App\Notifications\ApprovedMessage;
 use App\Notifications\DeclinedMessage;
+use App\Helpers\Files;
 use App\User;
 
 class UsersService extends BaseService
@@ -256,7 +257,7 @@ class UsersService extends BaseService
 
         $user->readCircles($request);
 
-        handleFileUpload($request, $user, 'picture');
+        Files::handleFileUpload($request, $user, 'picture');
         $user->updateContacts($request);
 
         DB::commit();

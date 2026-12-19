@@ -64,9 +64,10 @@ class Attachment extends Model
     public function isImage()
     {
         $file = $this->path;
+        $disk = gas_storage_disk();
 
-        if (file_exists($file)) {
-            $mime = mime_content_type($file);
+        if ($disk->exists($file)) {
+            $mime = $disk->mimeType($file);
             if ($mime && strncmp($mime, 'image/', 6) == 0) {
                 return true;
             }

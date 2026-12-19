@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\DB;
 
 use App\Services\Concerns\DispatchPictures;
+use App\Helpers\Files;
 use App\Supplier;
 use App\Product;
 use App\Category;
@@ -158,7 +159,7 @@ class ProductsService extends BaseService
 
         $this->setCommonAttributes($product, $request);
         $product->save();
-        handleFileUpload($request, $product, 'picture');
+        Files::handleFileUpload($request, $product, 'picture');
 
         DB::commit();
 

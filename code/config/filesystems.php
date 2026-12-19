@@ -57,10 +57,11 @@ return [
 
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_KEY'),
-            'secret' => env('AWS_SECRET'),
-            'region' => env('AWS_REGION'),
-            'bucket' => env('AWS_BUCKET'),
+            'endpoint' => env('STORAGE_ENDPOINT'),
+            'key' => env('STORAGE_KEY'),
+            'secret' => env('STORAGE_SECRET'),
+            'region' => env('STORAGE_REGION'),
+            'bucket' => env('STORAGE_BUCKET'),
         ],
 
         'avatars' => [

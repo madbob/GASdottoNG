@@ -77,7 +77,7 @@ trait AttachableTrait
                 troverei senza il file vecchio né quello nuovo
             */
             if ($new_filename != $attachment->filename) {
-                @unlink($attachment->getPathAttribute());
+                gas_storage_disk()->delete($attachment->getPathAttribute());
             }
         }
 
@@ -106,7 +106,7 @@ trait AttachableTrait
             $name = $filename;
         }
 
-        $file->move($filepath, $filename);
+        $file->storeAs($filepath, $filename, config('gasdotto.storage.disk'));
 
         return $filename;
     }
@@ -167,7 +167,7 @@ trait AttachableTrait
     public function attachByContents($filename, $contents, $id = null)
     {
         $fullpath = $this->pathFor($filename);
-        file_put_contents($fullpath, $contents);
+        gas_storage_disk()->put($fullpath, $contents);
 
         $attachment = $this->retrieveAttachment($id, $filename);
         $attachment->name = $filename;
@@ -201,8 +201,9 @@ trait AttachableTrait
     {
         $prefix = Str::slug(get_class($this));
         $path = gas_storage_path($prefix . '-' . $this->id);
-        if (file_exists($path) === false && $create) {
-            $test = @mkdir($path, 0750, true);
+        $disk = gas_storage_disk();
+        if ($disk->exists($path) === false && $create) {
+            $test = $disk->makeDirectory($path);
             if ($test === false) {
                 return null;
             }
@@ -226,13 +227,15 @@ trait AttachableTrait
 
     public function transferAttachmentsFrom(array $others): void
     {
+        $disk = gas_storage_disk();
+
         foreach($others as $other) {
             foreach($other->rawAttachments as $attach) {
                 if ($attach->attached->id != $this->id) {
                     if (filled($attach->filename)) {
                         $old_path = $attach->path;
                         $new_path = $this->pathFor($attach->filename);
-                        rename($old_path, $new_path);
+                        $disk->move($old_path, $new_path);
                     }
 
                     $attach->attached()->associate($this);

@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
-use Auth;
-use DB;
-use Log;
-
+use App\Helpers\Files;
 use App\Gas;
 
 class GasController extends Controller
@@ -37,8 +37,7 @@ class GasController extends Controller
     public function getLogo($id)
     {
         $gas = Gas::findOrFail($id);
-
-        return downloadFile($gas, 'logo');
+        return Files::downloadFile($gas, 'logo');
     }
 
     public function edit($id)
@@ -54,7 +53,7 @@ class GasController extends Controller
 
     private function configGeneral($gas, $request)
     {
-        handleFileUpload($request->all(), $gas, 'logo');
+        Files::handleFileUpload($request->all(), $gas, 'logo');
 
         $gas->name = $request->input('name');
         $gas->email = $request->input('email');

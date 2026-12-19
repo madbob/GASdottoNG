@@ -17,8 +17,12 @@
 
     <body>
         <p>
-            @if(localFilePath($receipt->user->gas, 'logo') != null)
-                <img src="{{ localFilePath($receipt->user->gas, 'logo') }}" style="width: 150px" alt="Logo"><br>
+            @php
+            $logopath = App\Helpers\Files::localFilePath($receipt->user->gas, 'logo');
+            @endphp
+
+            @if($logopath != null)
+                <img src="{{ $logopath }}" style="width: 150px" alt="Logo"><br>
             @endif
 
             <?php $gas_data = $receipt->user->gas->extra_invoicing ?>
