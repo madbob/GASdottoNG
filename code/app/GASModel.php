@@ -103,25 +103,22 @@ trait GASModel
     {
         $class = get_class($this);
         $tokens = explode('\\', $class);
-
-        return Str::plural($tokens[1]).'Controller';
+        $controller = Str::plural($tokens[1]).'Controller';
+        return sprintf('App\Http\Controllers\%s', $controller);
     }
 
     public function getShowURL()
     {
         $controller = $this->relatedController();
-        $action = sprintf('%s@show', $controller);
-
-        return URL::action($action, $this->id);
+        return URL::action([$controller, 'show'], $this->id);
     }
 
     public function getROShowURL()
     {
         $controller = $this->relatedController();
-        $action = sprintf('%s@show_ro', $controller);
 
         try {
-            return URL::action($action, $this->id);
+            return URL::action([$controller, 'show_ro'], $this->id);
         }
         catch (\Exception $e) {
             return null;
