@@ -10,6 +10,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 
 use App\Attachment;
+use App\Gas;
 use App\User;
 use App\Supplier;
 use App\Product;
@@ -18,24 +19,27 @@ class MigrateFiles extends Command
 {
     protected $signature = 'migrate:files';
 
-    private function movePictures($disk, $subjects)
+    private function movePictures($disk, $subjects, $field)
     {
+        $sp = config('gasdotto.storage.folder');
+
         foreach($subjects as $subject) {
-            $apath = $subject->picture;
-            $native_path = storage_path($apath);
-            if (file_exists($native_path)) {
-                $disk->put($apath, file_get_contents($native_path));
-            }
-            else {
+            $apath = $subject->$field;
+            $relative_path = $sp . '/' . $apath;
+
+            $native_path = storage_path($relative_path);
+
+            if (file_exists($native_path) == false) {
                 echo $native_path . "\n";
+                return;
             }
+
+            $disk->put($relative_path, file_get_contents($native_path));
         }
     }
 
     public function handle()
     {
-        echo sprintf('####################### %s\n', env('STORAGE_FOLDER'));
-
         $disk = gas_storage_disk();
 
         $attachments = Attachment::where('filename', '!=', '')->get();
@@ -52,11 +56,13 @@ class MigrateFiles extends Command
             }
         }
 
+        $depicted = Gas::where('logo', '!=', '')->get();
+        $this->movePictures($disk, $depicted, 'logo');
         $depicted = User::where('picture', '!=', '')->get();
-        $this->movePictures($disk, $depicted);
+        $this->movePictures($disk, $depicted, 'picture');
         $depicted = Supplier::where('picture', '!=', '')->get();
-        $this->movePictures($disk, $depicted);
+        $this->movePictures($disk, $depicted, 'picture');
         $depicted = Product::where('picture', '!=', '')->get();
-        $this->movePictures($disk, $depicted);
+        $this->movePictures($disk, $depicted, 'picture');
     }
 }
