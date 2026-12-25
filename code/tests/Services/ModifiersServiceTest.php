@@ -806,9 +806,17 @@ class ModifiersServiceTest extends TestCase
         $this->localInitOrder();
         $this->actingAs($this->userReferrer);
 
-        foreach ($this->order->products as $product) {
-            $product->weight = rand(0.1, 1.5);
-            $product->save();
+        $done = false;
+
+        while(!$done) {
+            foreach ($this->order->products as $product) {
+                $product->weight = rand(0, 2);
+                $product->save();
+
+                if ($product->weight > 0) {
+                    $done = true;
+                }
+            }
         }
 
         $this->completeTestWeight();

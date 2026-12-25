@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 use App\Gas;
 use App\Movement;
+use App\User;
 
 class CheckFees extends Command
 {
@@ -41,6 +42,9 @@ class CheckFees extends Command
     {
         $today = date('Y-m-d');
 
+        $hub = app()->make('GlobalScopeHub');
+        $hub->enable(true);
+
         foreach (Gas::all() as $gas) {
             $amount = $gas->getConfig('annual_fee_amount');
             if ($amount == 0) {
@@ -53,6 +57,8 @@ class CheckFees extends Command
                 Log::info('Scaduto anno sociale GAS ' . $gas->name);
 
                 DB::beginTransaction();
+
+                $hub->setGas($gas);
 
                 $users = $gas->users()->withTrashed()->whereHas('fee', function ($query) use ($date_close) {
                     $query->where('date', '<', $date_close);

@@ -2,7 +2,11 @@
 
 namespace App\Singletons;
 
+use Illuminate\Support\Facades\Auth;
+
 use App\Gas;
+use App\Role;
+use App\User;
 
 class GlobalScopeHub
 {
@@ -13,6 +17,8 @@ class GlobalScopeHub
     private $gas_id = null;
 
     private $gas = null;
+
+    private $assignableUsers = [];
 
     public function __construct()
     {
@@ -74,5 +80,34 @@ class GlobalScopeHub
         }
 
         return $ret;
+    }
+
+    /**
+     * Per recuperare un utente che possa essere assegnato ad un task.
+     * Se sono nel contesto di una sessione web prendo sempre l'utente
+     * attualmente autenticato, ma quando sono nel contesto di un comando
+     * eseguito via CLI devo trovare un utente conforme (in base al ruolo).
+     * L'utente così determinato viene salvato in una variabile locale, affinché
+     * successive richieste restituiscano sempre lo stesso utente
+     */
+    public function assignableUser(string $required_permission): User
+    {
+        $gas = $this->getGasObj();
+        if (!$gas) {
+            $gas = currentAbsoluteGas();
+        }
+
+        $gas_id = $gas->id;
+
+        if (!isset($assignableUsers[$gas_id][$required_permission])) {
+            $currentuser = Auth::user();
+            if (!$currentuser) {
+                $currentuser = Role::allUsersWhoCan($required_permission, $gas)->random();
+            }
+
+            $assignableUsers[$gas_id][$required_permission] = $currentuser;
+        }
+
+        return $assignableUsers[$gas_id][$required_permission];
     }
 }

@@ -22,7 +22,7 @@ class MovementsServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->userWithAdminPerm = $this->createRoleAndUser($this->gas, 'movements.admin');
+        $this->userWithAdminPerm = $this->createRoleAndUser($this->gas, 'users.admin,movements.admin');
         $this->userWithReferrerPerms = $this->createRoleAndUser($this->gas, 'movements.view');
         $this->userWithNoPerms = User::factory()->create(['gas_id' => $this->gas->id]);
 
@@ -229,14 +229,10 @@ class MovementsServiceTest extends TestCase
         }
     }
 
-    /*
-        Versamento, assegnazione e scadenza quote di iscrizione
-    */
-    public function test_user_fees()
+    private function createFee()
     {
-        $this->actingAs($this->userWithAdminPerm);
-
         $this->userWithNoPerms->gas->setConfig('annual_fee_amount', 5);
+        $this->nextRound();
 
         app()->make('MovementsService')->store([
             'type' => 'annual-fee',
@@ -245,8 +241,19 @@ class MovementsServiceTest extends TestCase
             'target_type' => 'App\Gas',
             'sender_id' => $this->userWithNoPerms->id,
             'sender_type' => 'App\User',
+            'date' => date('Y-m-d', strtotime('-30 days')),
             'amount' => $this->userWithNoPerms->gas->getConfig('annual_fee_amount'),
         ]);
+    }
+
+    /*
+        Versamento, assegnazione e scadenza quote di iscrizione
+    */
+    public function test_user_fees()
+    {
+        $this->actingAs($this->userWithAdminPerm);
+
+        $this->createFee();
 
         $reloaded = User::find($this->userWithNoPerms->id);
         $this->assertNotEquals($reloaded->fee_id, 0);
@@ -255,12 +262,48 @@ class MovementsServiceTest extends TestCase
 
         $expiration = date('Y-m-d', strtotime('-5 days'));
         $this->userWithNoPerms->gas->setConfig('year_closing', $expiration);
+
+        $this->nextRound();
+
         Artisan::call('check:fees');
+
+        $this->nextRound();
 
         $this->userWithNoPerms->fresh();
         $this->assertEquals($this->userWithNoPerms->fee_id, 0);
 
         $new_date = $this->userWithNoPerms->gas->getConfig('year_closing');
+        $expiration = date('Y-m-d', strtotime($expiration . ' +1 years'));
+        $this->assertEquals($new_date, $expiration);
+    }
+
+    /*
+        Rinnovo quote automatico
+    */
+    public function test_user_auto_fees()
+    {
+        $this->actingAs($this->userWithAdminPerm);
+
+        $this->createFee();
+        $this->userWithNoPerms->gas->setConfig('auto_fee', '1');
+
+        $reloaded = app()->make('UsersService')->show($this->userWithNoPerms->id);
+        $original_fee_id = $reloaded->fee_id;
+
+        $expiration = date('Y-m-d', strtotime('-5 days'));
+        $this->userWithNoPerms->gas->setConfig('year_closing', $expiration);
+
+        $this->nextRound();
+
+        Artisan::call('check:fees');
+
+        $this->nextRound();
+
+        $user = app()->make('UsersService')->show($this->userWithNoPerms->id);
+        $this->assertNotEquals($user->fee_id, 0);
+        $this->assertNotEquals($user->fee_id, $original_fee_id);
+
+        $new_date = $user->gas->getConfig('year_closing');
         $expiration = date('Y-m-d', strtotime($expiration . ' +1 years'));
         $this->assertEquals($new_date, $expiration);
     }
@@ -272,17 +315,7 @@ class MovementsServiceTest extends TestCase
     {
         $this->actingAs($this->userWithAdminPerm);
 
-        $this->userWithNoPerms->gas->setConfig('annual_fee_amount', 5);
-
-        app()->make('MovementsService')->store([
-            'type' => 'annual-fee',
-            'method' => 'bank',
-            'target_id' => $this->userWithNoPerms->gas->id,
-            'target_type' => 'App\Gas',
-            'sender_id' => $this->userWithNoPerms->id,
-            'sender_type' => 'App\User',
-            'amount' => $this->userWithNoPerms->gas->getConfig('annual_fee_amount'),
-        ]);
+        $this->createFee();
 
         $this->nextRound();
 

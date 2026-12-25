@@ -87,9 +87,15 @@ class MovementObserver
             return true;
         }
 
+        $registerer = $movement->registerer_id;
+        if (!$registerer) {
+            $currentuser = app()->make('GlobalScopeHub')->assignableUser('users.movements');
+            $registerer = $currentuser->id;
+        }
+
         $movement->date = $movement->date ?: date('Y-m-d G:i:s');
         $movement->registration_date = $movement->registration_date ?: date('Y-m-d G:i:s');
-        $movement->registerer_id = $movement->registerer_id ?: Auth::user()->id;
+        $movement->registerer_id = $registerer;
         $movement->identifier = $movement->identifier ?: '';
         $movement->notes = $movement->notes ?: '';
         $movement->currency_id = $movement->currency_id ?: defaultCurrency()->id;

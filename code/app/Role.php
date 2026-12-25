@@ -407,6 +407,24 @@ class Role extends Model implements AutoReadsFields
         return Role::where('actions', 'LIKE', "%$action%")->get();
     }
 
+    /**
+     * Per recuperare tutti gli utenti con un determinato permesso
+     */
+    public static function allUsersWhoCan(string $action, $target): Collection
+    {
+        $users = new Collection();
+
+        $roles = Role::havingAction($action);
+        foreach ($roles as $role) {
+            $users = $role->usersByTarget($target);
+            foreach ($users as $u) {
+                $users->push($u);
+            }
+        }
+
+        return $users;
+    }
+
     public function enabledClass($class)
     {
         return in_array($class, $this->getAllClasses());
