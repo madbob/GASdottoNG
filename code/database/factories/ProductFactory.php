@@ -13,8 +13,8 @@ class ProductFactory extends Factory
     public function definition()
     {
         return [
-            'name' => $this->faker->text(10),
-            'price' => $this->faker->randomNumber(2, true),
+            'name' => fake()->unique()->word(),
+            'price' => fake()->randomNumber(2, true),
         ];
     }
 }

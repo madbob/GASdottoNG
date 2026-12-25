@@ -76,7 +76,7 @@ class Order extends Printer
 
         if ($params->subtype == 'gdxp') {
             $contents = view('gdxp.json.supplier', ['obj' => $obj->supplier, 'order' => $obj, 'bookings' => true])->render();
-            $temp_file_path = sprintf('%s/%s', gas_storage_path('temp', true), $filename);
+            $temp_file_path = sprintf('%s/%s', sys_get_temp_dir(), $filename);
 
             if ($params->action == 'email') {
                 file_put_contents($temp_file_path, $contents);

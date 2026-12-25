@@ -881,9 +881,8 @@ class ModifiersServiceTest extends TestCase
         [$group, $circle0, $circle1] = $this->createGroupWithCircle();
         $circles = [$circle0, $circle1];
 
-        foreach ($this->users as $user) {
-            $cir = $circles[rand(0, 1)];
-            $user->circles()->sync([$cir->id]);
+        foreach ($this->users as $i => $user) {
+            $user->circles()->sync([$circles[$i % 2]->id]);
         }
 
         $test_shipping_value = 10;

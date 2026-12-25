@@ -4,6 +4,8 @@ namespace Tests\Services;
 
 use Tests\TestCase;
 use Illuminate\Support\Facades\Notification as SystemNotification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Carbon\Carbon;
 
@@ -172,6 +174,45 @@ class NotificationsServiceTest extends TestCase
         SystemNotification::assertCount(2);
 
         $this->assertEquals('2 utenti', $notification->printableName());
+    }
+
+    /*
+        Invio mail con allegato
+    */
+    public function test_mail_attachment()
+    {
+        SystemNotification::fake();
+
+        $disk_name = config('gasdotto.storage.disk', 'local');
+        Storage::fake($disk_name);
+
+        $this->actingAs($this->userNotificationAdmin);
+
+        list($start, $end) = $this->referenceDates();
+
+        $notification = app()->make('NotificationsService')->store([
+            'users' => [$this->userWithNoPerms->id, $this->userNotificationAdmin->id],
+            'type' => 'notification',
+            'mailed' => true,
+            'content' => 'Altro Test',
+            'start_date' => printableDate($start),
+            'end_date' => printableDate($end),
+            'file' => UploadedFile::fake()->createWithContent('allegato.txt', 'contenuto di test'),
+        ]);
+
+        $attachments = $notification->attachments()->get();
+        $this->assertEquals(1, $attachments->count());
+        $attachment = $attachments->first();
+        $this->assertEquals('allegato.txt', $attachment->filename);
+        Storage::disk($disk_name)->assertExists($attachment->path);
+
+        SystemNotification::assertSentTo($this->userWithNoPerms, GenericNotificationWrapper::class, function ($sent) use ($attachment) {
+            $mail = $sent->toMail($this->userWithNoPerms);
+            $this->assertCount(1, $mail->rawAttachments);
+            $this->assertEquals($attachment->name, $mail->rawAttachments[0]['name']);
+            $this->assertEquals('contenuto di test', $mail->rawAttachments[0]['data']);
+            return true;
+        });
     }
 
     /*

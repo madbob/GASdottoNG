@@ -43,8 +43,10 @@ class GenericNotificationWrapper extends ManyMailNotification
             }
         }
 
+        $disk = config('gasdotto.storage.disk', 'local');
+
         foreach ($this->notification->attachments as $attachment) {
-            $message->attach($attachment->path, ['as' => $attachment->name]);
+            $message->attachFromStorageDisk($disk, $attachment->path, $attachment->name);
         }
 
         return $message;
