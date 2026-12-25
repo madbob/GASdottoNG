@@ -3,12 +3,14 @@
 namespace App\Notifications\Concerns;
 
 use Illuminate\Support\Collection;
+use Illuminate\Notifications\Messages\MailMessage;
+use NotificationChannels\WebPush\WebPushMessage;
 
 use App\Gas;
 
 trait MailFormatter
 {
-    public function formatMail($message, $user, $config_name, $params = [])
+    protected function generateText($user, $config_name, $params)
     {
         $type = systemParameters('MailTypes')[$config_name];
 
@@ -32,8 +34,28 @@ trait MailFormatter
         $subject = $type->formatText($config->subject, $gas, $params);
         $body = $type->formatText($config->body, $gas, $params);
 
-        $message->subject($subject)->view('emails.empty', ['content' => $body]);
+        return [
+            'subject' => $subject,
+            'body' => $body,
+        ];
+    }
 
+    public function formatMail(MailMessage $message, $user, $config_name, $params = []): MailMessage
+    {
+        $texts = $this->generateText($user, $config_name, $params);
+
+        $message->subject($texts['subject'])->view('emails.empty', [
+            'content' => $texts['body'],
+        ]);
+
+        return $message;
+    }
+
+    public function formatPush(WebPushMessage $message, $user, $config_name, $params = []): WebPushMessage
+    {
+        $texts = $this->generateText($user, $config_name, $params);
+        $message->title($texts['subject']);
+        $message->body($texts['body']);
         return $message;
     }
 }

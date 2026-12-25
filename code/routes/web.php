@@ -37,6 +37,7 @@ use App\Http\Controllers\MailController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PublicGateController;
 use App\Http\Controllers\TourController;
+use App\Http\Controllers\PushSubscriptionController;
 
 Route::get('gas/{id}/logo', [GasController::class, 'getLogo']);
 Route::get('payment/status/satispay', [PaymentController::class, 'statusPaymentSatispay'])->name('payment.status_satispay');
@@ -64,6 +65,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/home', function () {
             return Redirect::to('/dashboard');
         });
+
+        Route::get('push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
 
         Route::get('dashboard', [CommonsController::class, 'getIndex'])->name('dashboard');
         Route::post('dashboard/verify', [CommonsController::class, 'postVerify']);

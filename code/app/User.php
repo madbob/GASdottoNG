@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use GeneaLabs\LaravelModelCaching\Traits\Cachable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 use App\Models\Concerns\SluggableID;
 use App\Models\Concerns\ContactableTrait;
@@ -31,8 +32,9 @@ use App\Scopes\RestrictedGAS;
 
 class User extends Authenticatable
 {
-    use Authorizable, BookerTrait, Cachable, CanResetPassword, ContactableTrait, GASModel,
-        HasFactory, HierarcableTrait, InCircles, Notifiable, PayableTrait, PaysFees, RoleableTrait, SluggableID,
+    use Authorizable, HasFactory, Cachable, CanResetPassword, HasPushSubscriptions,
+        GASModel, BookerTrait, ContactableTrait,
+        HierarcableTrait, InCircles, Notifiable, PayableTrait, PaysFees, RoleableTrait, SluggableID,
         SoftDeletes, SuspendableTrait, HasPicture, TracksUpdater;
 
     public $incrementing = false;

@@ -48,7 +48,7 @@ class ManyMailNotification extends Notification
         return $message;
     }
 
-    protected function initMailMessage($notifiable, $replyTo = null)
+    protected function initMailMessage($notifiable, $replyTo = null): MailMessage
     {
         $message = new MailMessage();
 

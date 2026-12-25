@@ -9,17 +9,18 @@
         <meta name="description" content="Questa è una istanza di GASdotto, il gestionale per l'Economia Solidale" />
 
         <title>{{ currentAbsoluteGas()->name }} | GASdotto</title>
-        <link rel="alternate" type="application/rss+xml" title="{{ __('texts.orders.list_open') }}" href="{{ route('rss') }}"/>
+        <link rel="alternate" type="application/rss+xml" title="{{ __('texts.orders.list_open') }}" href="{{ route('rss') }}" />
 
         @vite(['resources/assets/sass/gasdotto.scss', 'resources/assets/js/gasdotto.js'])
 
-        <meta name="csrf-token" content="{{ csrf_token() }}"/>
-        <meta name="absolute_url" content="{{ route('root') }}"/>
-        <meta name="current_currency" content="{{ currentAbsoluteGas()->currency }}"/>
-        <meta name="client_translations" content="{{ json_encode(serializeClientTranslations()) }}"/>
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
+        <meta name="vapi_public_key" content="{{ env('VAPID_PUBLIC_KEY') }}" />
+        <meta name="absolute_url" content="{{ route('root') }}" />
+        <meta name="current_currency" content="{{ currentAbsoluteGas()->currency }}" />
+        <meta name="client_translations" content="{{ json_encode(serializeClientTranslations()) }}" />
 
         @if(Auth::check())
-            <meta name="needs_tour" content="{{ $currentuser->tour ? '0' : '1' }}"/>
+            <meta name="needs_tour" content="{{ $currentuser->tour ? '0' : '1' }}" />
         @endif
     </head>
     <body>

@@ -415,6 +415,7 @@ return array (
     'action' =>
     array (
       'ignore' => 'Ignora',
+      'enable' => 'Abilita',
       'disable' => 'Disabilita',
     ),
     'operation' => 'Operazione',
@@ -1563,6 +1564,16 @@ In futuro potrai accedere usando quest\'altro link, lo username "%[username]" e 
     ),
     'remove_profile' => 'Elimina profilo',
     'assign_aggregations' => 'Assegna Aggregazioni',
+    'push_notifications' =>
+    array(
+      'title' => 'Notifiche Push',
+      'help' =>
+      array(
+        'unsupported' => 'Questo dispositivo non supporta le notifiche push.',
+        'denied' => 'Non hai concesso nessuna autorizzazione per le notifiche push. Consulta le configurazioni del tuo browser per modificare questa impostazione.',
+        'enable' => 'Abilitando le notifiche su questo dispositivo riceverai avvisi sui nuovi ordini, sulle nuove segnalazioni ed altro.',
+      ),
+    ),
     'errors' =>
     array(
       'username_exists' => 'Username già assegnato',

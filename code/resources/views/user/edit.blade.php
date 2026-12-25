@@ -101,6 +101,10 @@ $groups = $user->eligibleGroups();
                                 @endif
                             </x-ls::card>
 
+                            @if($personal_details)
+                                @include('user.partials.enablepush', ['obj' => $user])
+                            @endif
+
                             @include('commons.contactswidget', ['obj' => $user])
                         @else
                             <x-ls::card header="user.personal_data" readonly>

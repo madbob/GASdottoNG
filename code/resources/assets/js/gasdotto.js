@@ -30,6 +30,7 @@ import Movements from "./movements";
 import Exports from "./exports";
 import Callables from "./callables";
 import Statistics from "./statistics";
+import Push from "./push";
 
 var locker = false;
 var measure_discrete = null;
@@ -635,6 +636,11 @@ $(document).ready(function() {
             }
         });
     });
+
+    const has_push = $('.push-notifications-status').length;
+    if (has_push) {
+        Push.checkPushStatus();
+    }
 
     /*
         Gestione fornitori
