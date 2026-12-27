@@ -639,7 +639,7 @@ $(document).ready(function() {
 
     const has_push = $('.push-notifications-status').length;
     if (has_push) {
-        Push.checkPushStatus();
+        Push.init();
     }
 
     /*

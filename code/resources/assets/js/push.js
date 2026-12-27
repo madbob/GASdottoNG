@@ -1,19 +1,24 @@
 class Push {
-    static urlBase64ToUint8Array(base64String) {
+    static showStatus(status)
+    {
+        const panel = $('.push-notifications-status .card-body');
+        panel.find('> :not([hidden])').prop('hidden', true);
+        panel.find('.' + status).prop('hidden', false);
+    }
+
+    static urlBase64ToUint8Array(base64String)
+    {
         const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
         const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
         const rawData = window.atob(base64);
         return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
     }
 
-    static async registerPush() {
-        const vapidPublicKey = $('meta[name="vapi_public_key"]').attr('content');
+    static async registerPush()
+    {
+        this.showStatus('loading');
 
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-            this.checkPushStatus();
-            return;
-        }
+        const vapidPublicKey = $('meta[name="vapi_public_key"]').attr('content');
 
         const registration = await navigator.serviceWorker.getRegistration('/');
         await navigator.serviceWorker.ready;
@@ -35,7 +40,28 @@ class Push {
         this.checkPushStatus();
     }
 
-    static async getCurrentPushSubscription() {
+    static async unsubscribePush() {
+        this.showStatus('loading');
+
+        const registration = await navigator.serviceWorker.getRegistration('/');
+        const subscription = await registration.pushManager.getSubscription();
+        const endpoint = subscription.endpoint;
+
+        const response = await fetch('/push/subscribe', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+            },
+            body: JSON.stringify({ endpoint }),
+        });
+
+        await subscription.unsubscribe();
+        this.checkPushStatus();
+    }
+
+    static async getCurrentPushStatus()
+    {
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
             return 'unsupported';
         }
@@ -52,32 +78,44 @@ class Push {
             }
 
             const subscription = await registration.pushManager.getSubscription();
-            return subscription;
+            return 'enabled';
         }
         catch {
             return 'unsupported';
         }
     }
 
-    static async checkPushStatus() {
-        const panel = $('.push-notifications-status .card-body');
-        const status = await this.getCurrentPushSubscription();
-        panel.find('> :not([hidden])').prop('hidden', true);
+    static async checkPushStatus()
+    {
+        const status = await this.getCurrentPushStatus();
 
         switch(status) {
             case 'unsupported':
-                panel.find('.unsupported').prop('hidden', false);
+            case 'denied':
+            case 'enabled':
+                status = status;
                 break;
             case 'default':
-                panel.find('.disabled').prop('hidden', false);
-                break;
-            case 'denied':
-                panel.find('.denied').prop('hidden', false);
-                break;
-            default:
-                panel.find('.enabled').prop('hidden', false);
+                status = 'disabled';
                 break;
         }
+
+        this.showStatus(status);
+    }
+
+    static init()
+    {
+        const panel = $('.push-notifications-status .card-body');
+
+        panel.find('.disabled .btn').click(() => {
+            this.registerPush();
+        });
+
+        panel.find('.enabled .btn').click(() => {
+            this.unsubscribePush();
+        });
+
+        this.checkPushStatus();
     }
 }
 
