@@ -14,55 +14,98 @@ class Push {
         return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
     }
 
+    static csrfHeaders()
+    {
+        return {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+        };
+    }
+
+    static async getRegistration()
+    {
+        const existing = await navigator.serviceWorker.getRegistration('/');
+        if (existing) {
+            return existing;
+        }
+
+        await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        return await navigator.serviceWorker.ready;
+    }
+
     static async registerPush()
     {
         this.showStatus('loading');
 
-        const vapidPublicKey = $('meta[name="vapi_public_key"]').attr('content');
+        try {
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                this.checkPushStatus();
+                return;
+            }
 
-        const registration = await navigator.serviceWorker.getRegistration('/');
-        await navigator.serviceWorker.ready;
+            const vapidPublicKey = $('meta[name="vapi_public_key"]').attr('content');
+            if (!vapidPublicKey) {
+                throw new Error('Missing VAPID public key');
+            }
 
-        const subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: this.urlBase64ToUint8Array(vapidPublicKey),
-        });
+            const registration = await this.getRegistration();
 
-        await fetch('/push/subscribe', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-            },
-            body: JSON.stringify(subscription.toJSON()),
-        });
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: this.urlBase64ToUint8Array(vapidPublicKey),
+                });
+            }
+
+            const response = await fetch('/push/subscribe', {
+                method: 'POST',
+                headers: this.csrfHeaders(),
+                body: JSON.stringify(subscription.toJSON()),
+            });
+
+            if (!response.ok) {
+                await subscription.unsubscribe();
+                throw new Error('Unable to store subscription');
+            }
+        }
+        catch (error) {
+            console.error(error);
+        }
 
         this.checkPushStatus();
     }
 
-    static async unsubscribePush() {
+    static async unsubscribePush()
+    {
         this.showStatus('loading');
 
-        const registration = await navigator.serviceWorker.getRegistration('/');
-        const subscription = await registration.pushManager.getSubscription();
-        const endpoint = subscription.endpoint;
+        try {
+            const registration = await navigator.serviceWorker.getRegistration('/');
+            const subscription = registration ? await registration.pushManager.getSubscription() : null;
 
-        const response = await fetch('/push/subscribe', {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-            },
-            body: JSON.stringify({ endpoint }),
-        });
+            if (subscription) {
+                await fetch('/push/subscribe', {
+                    method: 'DELETE',
+                    headers: this.csrfHeaders(),
+                    body: JSON.stringify({ endpoint: subscription.endpoint }),
+                });
 
-        await subscription.unsubscribe();
+                await subscription.unsubscribe();
+            }
+        }
+        catch (error) {
+            console.error(error);
+        }
+
         this.checkPushStatus();
     }
 
     static async getCurrentPushStatus()
     {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
             return 'unsupported';
         }
 
@@ -72,13 +115,9 @@ class Push {
         }
 
         try {
-            const registration = (await navigator.serviceWorker.getRegistration('/')) ?? (await navigator.serviceWorker.register('/sw.js', { scope: '/' }));
-            if (!registration) {
-                return 'unsupported';
-            }
-
+            const registration = await this.getRegistration();
             const subscription = await registration.pushManager.getSubscription();
-            return 'enabled';
+            return subscription ? 'enabled' : 'disabled';
         }
         catch {
             return 'unsupported';
@@ -88,19 +127,20 @@ class Push {
     static async checkPushStatus()
     {
         const status = await this.getCurrentPushStatus();
+        let finalStatus;
 
         switch(status) {
             case 'unsupported':
             case 'denied':
             case 'enabled':
-                status = status;
+                finalStatus = status;
                 break;
-            case 'default':
-                status = 'disabled';
+            default:
+                finalStatus = 'disabled';
                 break;
         }
 
-        this.showStatus(status);
+        this.showStatus(finalStatus);
     }
 
     static init()

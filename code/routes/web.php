@@ -39,6 +39,16 @@ use App\Http\Controllers\PublicGateController;
 use App\Http\Controllers\TourController;
 use App\Http\Controllers\PushSubscriptionController;
 
+Route::get('sw.js', function () {
+    $path = public_path('build/sw.js');
+    abort_unless(file_exists($path), 404);
+
+    return response()->file($path, [
+        'Content-Type' => 'application/javascript',
+        'Service-Worker-Allowed' => '/',
+        'Cache-Control' => 'no-cache',
+    ]);
+});
 Route::get('gas/{id}/logo', [GasController::class, 'getLogo']);
 Route::get('payment/status/satispay', [PaymentController::class, 'statusPaymentSatispay'])->name('payment.status_satispay');
 Route::post('mail/status/sway', [MailController::class, 'postStatusScaleway']);
@@ -66,7 +76,8 @@ Route::middleware(['auth'])->group(function () {
             return Redirect::to('/dashboard');
         });
 
-        Route::get('push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
+        Route::post('push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
+        Route::delete('push/subscribe', [PushSubscriptionController::class, 'destroy']);
 
         Route::get('dashboard', [CommonsController::class, 'getIndex'])->name('dashboard');
         Route::post('dashboard/verify', [CommonsController::class, 'postVerify']);
