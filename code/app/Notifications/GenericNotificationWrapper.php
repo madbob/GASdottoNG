@@ -2,6 +2,9 @@
 
 namespace App\Notifications;
 
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
+
 use App\Notifications\Concerns\ManyMailNotification;
 
 class GenericNotificationWrapper extends ManyMailNotification
@@ -21,6 +24,21 @@ class GenericNotificationWrapper extends ManyMailNotification
         $this->notification = $notification;
     }
 
+    public function via($notifiable)
+    {
+        return ['mail', WebPushChannel::class];
+    }
+
+    private function plainBody($notifiable)
+    {
+        if (filled($this->notification->mailtype)) {
+            return $this->notification->formattedContent($notifiable);
+        }
+        else {
+            return $this->notification->content;
+        }
+    }
+
     public function toMail($notifiable)
     {
         $message = $this->initMailMessage($notifiable);
@@ -28,12 +46,13 @@ class GenericNotificationWrapper extends ManyMailNotification
             'gas' => $notifiable->gas->name,
         ]));
 
+        $body = $this->plainBody($notifiable);
+
         if (filled($this->notification->mailtype)) {
-            $body = $this->notification->formattedContent($notifiable);
             $message->view('emails.empty', ['content' => $body]);
         }
         else {
-            $message->view('emails.notification', ['notification' => $this->notification]);
+            $message->view('emails.notification', ['notification' => $body]);
         }
 
         if ($this->notification->creator) {
@@ -48,6 +67,22 @@ class GenericNotificationWrapper extends ManyMailNotification
         foreach ($this->notification->attachments as $attachment) {
             $message->attachFromStorageDisk($disk, $attachment->path, $attachment->name);
         }
+
+        return $message;
+    }
+
+    public function toWebPush($notifiable, $notification)
+    {
+        $message = new WebPushMessage();
+
+        $subject = __('texts.mail.notification.defaults.subject', [
+            'gas' => $notifiable->gas->name,
+        ]);
+
+        $message->title($subject);
+
+        $body = $this->plainBody($notifiable);
+        $message->body($body);
 
         return $message;
     }

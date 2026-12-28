@@ -1,7 +1,12 @@
 import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching';
 
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+
+const buildBase = self.location.origin + '/build/';
+precacheAndRoute(self.__WB_MANIFEST.map((entry) => ({
+    ...entry,
+    url: new URL(entry.url, buildBase).pathname,
+})));
 
 self.skipWaiting();
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));

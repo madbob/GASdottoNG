@@ -60,7 +60,7 @@ class NewOrderNotification extends ManyMailNotification
         $message = new WebPushMessage();
 
         $data = $this->formattableData();
-        $message = $this->formatPush($notifiable, 'new_order', $data);
+        $message = $this->formatPush($message, $notifiable, 'new_order', $data);
 
         $message->data([
             'url' => $this->order->getBookingURL(),

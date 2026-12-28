@@ -147,11 +147,13 @@ class Push {
     {
         const panel = $('.push-notifications-status .card-body');
 
-        panel.find('.disabled .btn').click(() => {
+        panel.find('.disabled .btn').click((e) => {
+            e.preventDefault();
             this.registerPush();
         });
 
-        panel.find('.enabled .btn').click(() => {
+        panel.find('.enabled .btn').click((e) => {
+            e.preventDefault();
             this.unsubscribePush();
         });
 
