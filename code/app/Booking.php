@@ -742,7 +742,7 @@ class Booking extends Model
 
     public static function commonClassName()
     {
-        return __('texts.aggregations.by_booking');
+        return __('texts.orders.booking.name');
     }
 
     /************************************************************** InCircles */

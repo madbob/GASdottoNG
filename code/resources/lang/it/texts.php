@@ -966,6 +966,8 @@ In futuro potrai accedere usando quest\'altro link, lo username "%[username]" e 
   array (
     'booking' =>
     array (
+      'name' => 'Prenotazione',
+      'all' => 'Prenotazioni',
       'void' => 'Annulla Prenotazione',
       'statuses' =>
       array (
