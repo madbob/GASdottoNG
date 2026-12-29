@@ -99,15 +99,15 @@ class GlobalScopeHub
 
         $gas_id = $gas->id;
 
-        if (!isset($assignableUsers[$gas_id][$required_permission])) {
+        if (!isset($this->assignableUsers[$gas_id][$required_permission])) {
             $currentuser = Auth::user();
             if (!$currentuser) {
                 $currentuser = Role::allUsersWhoCan($required_permission, $gas)->random();
             }
 
-            $assignableUsers[$gas_id][$required_permission] = $currentuser;
+            $this->assignableUsers[$gas_id][$required_permission] = $currentuser;
         }
 
-        return $assignableUsers[$gas_id][$required_permission];
+        return $this->assignableUsers[$gas_id][$required_permission];
     }
 }

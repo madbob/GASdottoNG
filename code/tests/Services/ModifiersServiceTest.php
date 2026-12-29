@@ -786,15 +786,31 @@ class ModifiersServiceTest extends TestCase
         $redux = $order->aggregate->reduxData();
         $this->assertNotEquals($redux->relative_price, 0.0);
 
+        $weights = [];
+
         foreach ($order->bookings as $booking) {
             $mods = $booking->applyModifiers($redux, true);
             $this->assertEquals(1, $mods->count());
 
             $booked_value = $booking->getValue('weight', true);
+            $weights[] = $booked_value;
 
             foreach ($mods as $m) {
                 $this->assertEquals(round(($booked_value * $test_shipping_value) / $redux->relative_weight, 4), $m->effective_amount);
             }
+        }
+
+        $this->nextRound();
+
+        $order = app()->make('OrdersService')->show($this->order->id);
+        $this->shipOrder(false);
+
+        $this->nextRound();
+
+        $order = app()->make('OrdersService')->show($this->order->id);
+        foreach ($order->bookings as $index => $booking) {
+            $booked_value = $booking->getValue('weight', true);
+            $this->assertEquals($weights[$index], $booked_value);
         }
     }
 
