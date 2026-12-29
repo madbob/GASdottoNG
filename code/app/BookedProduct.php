@@ -200,20 +200,25 @@ class BookedProduct extends Model
 
     public function basicWeight($attribute)
     {
-        /*
-            La quantità consegnata è sempre espressa direttamente a peso, anche
-            in caso di pezzatura
-        */
+        $product = $this->product;
+
         if ($attribute == 'delivered') {
-            return $this->delivered;
+            /*
+                In caso di pezzatura la quantità consegnata è sempre espressa
+                direttamente a peso
+            */
+            if ($product->portion_quantity != 0) {
+                return $this->delivered;
+            }
+            else {
+                return $this->delivered * $product->weight;
+            }
         }
         else {
             /*
                 Se è attiva la pezzatura, essa indica implicitamente il peso del
                 singolo pezzo e pertanto il peso totale è pezzatura * quantità
             */
-            $product = $this->product;
-
             if ($product->portion_quantity != 0) {
                 return $this->quantity * $product->portion_quantity;
             }
